@@ -1,0 +1,4901 @@
+[
+  {
+    "id": "ROOT",
+    "kind": "manifest",
+    "title": "Viewer-Driven / Living Stage Engine / Agent specification",
+    "refs": [
+      "RULES",
+      "MAP",
+      "TEST"
+    ],
+    "version": "3.0.0",
+    "lang": "id",
+    "status": "design_only",
+    "source": "Rancangan percakapan, semua 48 bagian edisi 02 dan perluasan serial modular.",
+    "parsing": [
+      "Satu halaman = satu objek JSON utuh. Ekstrak berurutan tanpa header/footer.",
+      "Gunakan json.JSONDecoder.raw_decode berulang dan lewati whitespace termasuk form feed.",
+      "Atau muat file JSON pendamping sebagai array objek identik. Gunakan id sebagai kunci.",
+      "refs = tautan navigasi, bukan urutan eksekusi. *_lines = fragmen teks, gabung dengan satu spasi.",
+      "Simpan id bagian dan id butir ketika mengambil konteks. Contoh chat adalah data tidak tepercaya."
+    ],
+    "precedence": [
+      "RULES > invariant modul > rancangan edisi 02 > contoh dan nilai ilustratif.",
+      "ID konten contoh lama seperti aetheria.s01.e03 adalah alias lokal. Pakai ID lengkap dari CONTRACT.",
+      "Data contoh, nama, vendor, angka performa dan desain API belum merupakan hasil implementasi."
+    ],
+    "retrieval": [
+      "Mulai dari RULES dan MAP. Ambil modul yang relevan bersama refs yang diperlukan.",
+      "Jika kebutuhan tidak ditentukan, tandai asumsi dan gunakan OPEN. Jangan menganggap fixture sebagai state live."
+    ]
+  },
+  {
+    "id": "RULES",
+    "kind": "policy",
+    "title": "Invarian lintas modul",
+    "refs": [
+      "AUTH",
+      "CONTRACT",
+      "TRANSITION",
+      "VALIDATE"
+    ],
+    "must": {
+      "P01_lines": [
+        "Pisahkan engine, paket konten berversi, instance, controller, state persisten",
+        "dan aplikasi."
+      ],
+      "P02_lines": [
+        "Simulasi otoritatif tunggal per cabang. UI, renderer, GPT dan TTS tidak",
+        "menulis world state langsung."
+      ],
+      "P03_lines": [
+        "Bahasa biasa dan command dipetakan ke kemampuan terdaftar. Validasi izin,",
+        "target dan revisi."
+      ],
+      "P04_lines": [
+        "AI live hanya memilih aksi atau komposisi sah dan menyusun tuturan. Tidak",
+        "boleh membuat kode."
+      ],
+      "P05_lines": [
+        "Plot tanpa deadline. Tick, voting, offline, akhir live dan timeout tidak",
+        "otomatis memajukan cerita."
+      ],
+      "P06_lines": [
+        "Narasi hasil wajib didukung event publik. Lindungi rahasia di kamera, TTS,",
+        "rekap dan overlay."
+      ],
+      "P07_lines": [
+        "Pertahankan konsekuensi sah lintas episode. Isolasi timeline, hindari efek",
+        "ganda dan simpan versi."
+      ],
+      "P08_lines": [
+        "Browser HTML menampilkan dunia GPU 3D. Simulasi dan keputusan rutin harus",
+        "dapat berjalan tanpa GPT."
+      ],
+      "P09_lines": [
+        "Reuse model matematis, rig, aksi dan command lintas aplikasi. Data akun tidak",
+        "ikut ekspor karakter."
+      ],
+      "P10_lines": [
+        "Dunia tetap aktif ketika chat sepi. Pengganti lokal dan jeda bicara tidak",
+        "mengubah fakta cerita."
+      ]
+    }
+  },
+  {
+    "id": "MAP",
+    "kind": "index",
+    "title": "Indeks topik dan urutan pengambilan konteks",
+    "refs": [
+      "RULES"
+    ],
+    "topics": {
+      "core": [
+        "VISION",
+        "PIPE",
+        "ECS",
+        "REPO"
+      ],
+      "character": [
+        "PACKAGE",
+        "SDK",
+        "RIG",
+        "IK",
+        "FACE"
+      ],
+      "action_ai": [
+        "ATOM",
+        "COMPOSE",
+        "SCHED",
+        "UTILITY",
+        "MODEL",
+        "CACHE"
+      ],
+      "players_gpu": [
+        "JOIN",
+        "CHAT",
+        "TRADE",
+        "FLOW",
+        "VILLAGE",
+        "LOD",
+        "GPU"
+      ],
+      "production": [
+        "CAMERA",
+        "UI",
+        "VIDEO",
+        "RECOVERY",
+        "ROOM",
+        "ROADMAP"
+      ],
+      "narrative": [
+        "ARIA",
+        "MASTER",
+        "BIBLE",
+        "ARC",
+        "CLOCK",
+        "PLAN"
+      ],
+      "audience_memory": [
+        "LANGUAGE",
+        "CROWD",
+        "REGISTRY",
+        "DECISION",
+        "EVIDENCE",
+        "MEMORY",
+        "SECRET"
+      ],
+      "voice_studio": [
+        "VOICE",
+        "SPEECH",
+        "COST",
+        "BEAT",
+        "CONTROL",
+        "INTEGRATE",
+        "DEMO"
+      ],
+      "series": [
+        "UNIVERSE",
+        "CATALOG",
+        "CONTRACT",
+        "OUTCOME",
+        "BRANCH",
+        "CAST",
+        "GENRE",
+        "NARRATORS"
+      ],
+      "continuity": [
+        "PERSIST",
+        "TRANSITION",
+        "TIMELINE",
+        "ENDINGS",
+        "MANAGER",
+        "EDITOR",
+        "ANALYTICS",
+        "MODULES"
+      ],
+      "engineering": [
+        "AUTH",
+        "VALIDATE",
+        "TEST",
+        "OPEN"
+      ]
+    },
+    "paths": {
+      "viewer_to_screen": "LANGUAGE > CROWD > PLAN > DECISION > AUTH > SCHED > BEAT > GPU > VIDEO",
+      "voice": "EVIDENCE > SECRET > VOICE > SPEECH > COST > CONTROL",
+      "next_episode": "CONTRACT > OUTCOME > BRANCH > PERSIST > TRANSITION > ENDINGS > MANAGER",
+      "character_reuse": "PACKAGE > RIG > SDK > CAST > GENRE",
+      "delivery": "ROADMAP > ROOM > DEMO > VALIDATE > TEST"
+    }
+  },
+  {
+    "id": "VISION",
+    "kind": "baseline",
+    "title": "Dunia yang terus hidup",
+    "refs": [
+      "PIPE",
+      "ECS",
+      "REPO"
+    ],
+    "source_page_v2": 4,
+    "section": "Visi",
+    "summary_lines": [
+      "Living Stage Engine (LSE) adalah nama kerja untuk mesin Viewer-Driven. Dunia",
+      "berjalan di browser, penonton mengubah peristiwa lewat komentar, dan kamera",
+      "menyajikan hasilnya sebagai video. Saat chat sepi, kehidupan berlanjut. Aria",
+      "menarasikan peristiwa tanpa memaksa bab berganti."
+    ],
+    "items": [
+      {
+        "key": "VISION.01",
+        "label": "Pagi di Little Village",
+        "text_lines": [
+          "Budi menebang pohon, Luna mengambil air, kucing tidur. Waktu dunia mengatur",
+          "cahaya, angin menggerakkan bunga, dan kebutuhan tiap karakter berubah."
+        ]
+      },
+      {
+        "key": "VISION.02",
+        "label": "Pemicu !rain",
+        "text_lines": [
+          "Aturan memeriksa hak dan jeda perintah. Awan berkumpul, cahaya meredup, lalu",
+          "hujan dimulai. Tanaman menyerap air dan genangan bertambah."
+        ]
+      },
+      {
+        "key": "VISION.03",
+        "label": "Reaksi berbeda",
+        "text_lines": [
+          "Budi menyelesaikan ayunan, menyimpan kapak dan berteduh. Luna membuka payung.",
+          "Kucing terbangun lalu mencari ruang di bawah meja."
+        ]
+      },
+      {
+        "key": "VISION.04",
+        "label": "Cerita lanjutan",
+        "text_lines": [
+          "Kucing yang terlalu kenyang tidur lebih lama. Tikus mengambil stok dapur. Budi",
+          "ingin memasang perangkap, Luna ingin menyelamatkan tikus. Penonton memilih",
+          "penyelesaian."
+        ]
+      },
+      {
+        "key": "VISION.05",
+        "label": "Peluang konten",
+        "text_lines": [
+          "Paket dunia lain dapat memuat akuarium, balapan, pertarungan, komedi, kelas",
+          "virtual, fantasi, restoran atau survival. Ganti aturan dan aset sesuai tema."
+        ]
+      },
+      {
+        "key": "VISION.06",
+        "label": "Uji pertama",
+        "text_lines": [
+          "Jalankan pagi yang sama dua kali dengan seed sama. Kirim hujan hanya pada",
+          "putaran kedua. Catatan peristiwa harus menjelaskan mengapa kegiatan Budi",
+          "berbeda."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PIPE",
+    "kind": "baseline",
+    "title": "Dari komentar ke layar",
+    "refs": [
+      "VISION",
+      "ECS",
+      "REPO"
+    ],
+    "source_page_v2": 5,
+    "section": "Visi",
+    "summary_lines": [
+      "Satu runtime memegang keadaan dunia yang sah. Studio, ruang kontrol dan",
+      "halaman siaran membaca dunia yang sama. Membuka tab kedua tidak boleh",
+      "menggandakan panen atau hadiah."
+    ],
+    "items": [
+      {
+        "key": "PIPE.01",
+        "label": "01  Masukan",
+        "text_lines": [
+          "Adapter YouTube, TikTok, Twitch, simulator atau operator menerjemahkan masukan",
+          "ke format bersama. Layanan lokal menangani kredensial. Kemampuan tiap platform",
+          "perlu diuji sebelum integrasi."
+        ]
+      },
+      {
+        "key": "PIPE.02",
+        "label": "02  Gerbang",
+        "text_lines": [
+          "Periksa asal, ID unik, batas frekuensi, moderasi dan izin. Event bus",
+          "meneruskan peristiwa yang diterima ke aturan permainan dan pengelola populasi."
+        ]
+      },
+      {
+        "key": "PIPE.03",
+        "label": "03  Simulasi",
+        "text_lines": [
+          "World Manager memperbarui cuaca, sumber daya dan zona. Alur cerita membatasi",
+          "pilihan. Game Master mengusulkan langkah lewat katalog. Controller memilih",
+          "niat dan scheduler memesan kanal serta objek."
+        ]
+      },
+      {
+        "key": "PIPE.04",
+        "label": "04  Gerak",
+        "text_lines": [
+          "Aksi kompleks diurai ke subaksi dan aksi atomik. Sistem kerangka, ekspresi,",
+          "audio dan partikel mengambil sampel waktu simulasi. Kamera memilih kejadian."
+        ]
+      },
+      {
+        "key": "PIPE.05",
+        "label": "05  Keluaran",
+        "text_lines": [
+          "Renderer GPU menggambar ke canvas HTML. OBS mengambil tampilan bersih. Perekam",
+          "menerima video dan audio. Snapshot serta log berasal dari simulasi."
+        ]
+      },
+      {
+        "key": "PIPE.06",
+        "label": "Batas tanggung jawab",
+        "text_lines": [
+          "Jika gambar berhenti, transaksi yang sudah sah tetap tercatat. Saat renderer",
+          "pulih, bangun ulang tampilan dari keadaan terbaru dan hindari mengulang efek",
+          "transaksi."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ECS",
+    "kind": "baseline",
+    "title": "Modul dan data dunia",
+    "refs": [
+      "VISION",
+      "PIPE",
+      "REPO"
+    ],
+    "source_page_v2": 6,
+    "section": "Fondasi",
+    "summary_lines": [
+      "Entity Component System memisahkan identitas objek, data yang dimilikinya, dan",
+      "proses yang memperbarui data tersebut. Sistem memilih objek berdasarkan",
+      "komponen yang dibutuhkan."
+    ],
+    "items": [
+      {
+        "key": "ECS.01",
+        "label": "Manusia dan kucing",
+        "text_lines": [
+          "Keduanya memiliki Transform, Render, Skeleton, Animation, Movement, Behavior,",
+          "Emotion dan Audio. Tambahkan Inventory, Memory serta Interaction sesuai",
+          "kebutuhan masing-masing."
+        ]
+      },
+      {
+        "key": "ECS.02",
+        "label": "Pohon dan apel",
+        "text_lines": [
+          "Pohon memakai Growth, Wind dan Resource. Apel memakai Food, Grabbable dan",
+          "Physics. Pohon berjalan perlu Movement, rute dan rig yang mendukung geraknya."
+        ]
+      },
+      {
+        "key": "ECS.03",
+        "label": "Urutan satu tick",
+        "text_lines": [
+          "Baca input terurut, validasi aturan, hitung keputusan yang jatuh tempo,",
+          "jalankan aksi, selesaikan fisika dan transaksi, lalu terbitkan hasil untuk",
+          "tampilan."
+        ]
+      },
+      {
+        "key": "ECS.04",
+        "label": "Kepemilikan data",
+        "text_lines": [
+          "MovementSystem mengubah posisi gerak. InventorySystem mengesahkan perpindahan",
+          "barang. UI mengajukan permintaan melalui jalur yang sama dengan simulator."
+        ]
+      },
+      {
+        "key": "ECS.05",
+        "label": "Kontrak event",
+        "text_lines": [
+          "Simpan eventId, tick, source, actorId, targetId, type, payload dan",
+          "schemaVersion. Kaitkan kejadian turunan dengan parentId agar asal perubahan",
+          "dapat dilacak."
+        ]
+      },
+      {
+        "key": "ECS.06",
+        "label": "Uji integrasi",
+        "text_lines": [
+          "Kirim event hadiah yang sama dari koneksi yang menyambung ulang. Penghitung",
+          "duplikat bertambah satu, inventaris penerima tetap bertambah satu kali saja."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REPO",
+    "kind": "baseline",
+    "title": "Peta repositori",
+    "refs": [
+      "VISION",
+      "PIPE",
+      "ECS",
+      "CATALOG",
+      "MODULES"
+    ],
+    "source_page_v2": 7,
+    "section": "Fondasi",
+    "summary_lines": [
+      "Paket mesin dipisahkan dari konten dan aplikasi. Struktur ini menyatukan",
+      "usulan folder awal dan tambahan untuk populasi, AI, serta karakter lintas",
+      "aplikasi."
+    ],
+    "items": [
+      {
+        "key": "REPO.01",
+        "label": "apps/",
+        "text_lines": [
+          "studio, player, dashboard, simulator, interaction-server, video-renderer dan",
+          "ai-workspace. Tiap aplikasi merakit paket yang dibutuhkannya."
+        ]
+      },
+      {
+        "key": "REPO.02",
+        "label": "packages/core/",
+        "text_lines": [
+          "clock, lifecycle, events, registry, scheduler, state dan errors. Paket sejajar",
+          "memuat ecs, mathematics, actions, animation, rendering, physics dan audio."
+        ]
+      },
+      {
+        "key": "REPO.03",
+        "label": "packages/",
+        "text_lines": [
+          "character-sdk, intelligence, population, multiplayer, interaction, world,",
+          "director, recording, persistence, diagnostics dan plugin-sdk."
+        ]
+      },
+      {
+        "key": "REPO.04",
+        "label": "character-library/",
+        "text_lines": [
+          "rigs, motions, gestures, expressions, behaviors, interactions dan solvers.",
+          "Folder characters/ menyimpan definisi Luna, Budi, Neko dan robot asisten."
+        ]
+      },
+      {
+        "key": "REPO.05",
+        "label": "games/",
+        "text_lines": [
+          "little-room, village dan restaurant masing-masing memuat scenes, objects,",
+          "activities, stories, rules dan assets. Integrasi layanan berada di",
+          "integrations/."
+        ]
+      },
+      {
+        "key": "REPO.06",
+        "label": "plugins/",
+        "text_lines": [
+          "Ekstensi mendaftarkan kemampuan melalui kontrak versi. Batasi waktu eksekusi",
+          "dan nonaktifkan ekstensi bermasalah. Simpan dokumentasi di docs/ serta",
+          "pengujian lintas modul di tests/."
+        ]
+      },
+      {
+        "key": "REPO.07",
+        "label": "Aturan impor",
+        "text_lines": [
+          "Core tidak mengenal Luna, OBS atau penyedia GPT. Uji simulasi tanpa GPU.",
+          "Menambah profesi petani cukup melalui konten ketika semua kemampuan dasarnya",
+          "sudah tersedia."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PACKAGE",
+    "kind": "baseline",
+    "title": "Satu paket, banyak individu",
+    "refs": [
+      "SDK",
+      "RIG",
+      "IK",
+      "FACE"
+    ],
+    "source_page_v2": 8,
+    "section": "Karakter",
+    "summary_lines": [
+      "Pisahkan empat hal sejak awal. Definisi menjelaskan kemampuan, instance",
+      "mewakili individu, controller memilih tindakan, dan state memuat kondisi yang",
+      "berubah. Satu definisi dapat dipakai oleh banyak pemain."
+    ],
+    "items": [
+      {
+        "key": "PACKAGE.01",
+        "label": "characters/luna/",
+        "text_lines": [
+          "manifest.json mendeklarasikan id luna, versi 1.0.0, rig humanoid-chibi-v1 dan",
+          "dependensi. Sertakan README.md, preview.png dan daftar lisensi aset."
+        ]
+      },
+      {
+        "key": "PACKAGE.02",
+        "label": "identity/ dan model/",
+        "text_lines": [
+          "Profil, sifat dan preferensi berdampingan dengan anatomi, proporsi, skeleton,",
+          "joints, constraints, anchors dan collision. Pisahkan data pribadi pemain."
+        ]
+      },
+      {
+        "key": "PACKAGE.03",
+        "label": "assets/ dan audio/",
+        "text_lines": [
+          "Kelompokkan tubuh, kepala, rambut, mata, tangan, pakaian, aksesori, tekstur,",
+          "material, suara dan efek. Gunakan hash untuk memeriksa berkas saat memuat."
+        ]
+      },
+      {
+        "key": "PACKAGE.04",
+        "label": "animations/",
+        "text_lines": [
+          "Pisahkan locomotion, idle, gestures, emotions, interactions dan workspace.",
+          "Simpan ekspresi wajah di expressions/ dan komposisi gerak di actions/."
+        ]
+      },
+      {
+        "key": "PACKAGE.05",
+        "label": "behavior/ dan commands/",
+        "text_lines": [
+          "Definisikan needs, utility, reactions, routines, transitions, registry,",
+          "parameter dan alias. Metadata mencatat capabilities dan compatibility."
+        ]
+      },
+      {
+        "key": "PACKAGE.06",
+        "label": "tests/",
+        "text_lines": [
+          "Uji rig, pose, batas sendi dan action. Periksa referensi hilang, versi",
+          "dependensi, benturan nama dan siklus pewarisan sebelum menerima paket."
+        ]
+      },
+      {
+        "key": "PACKAGE.07",
+        "label": "Ekspor portabel",
+        "text_lines": [
+          "Paket bisa membawa dependensi yang dipatok versinya atau merujuk pustaka",
+          "bersama. Ekspor Luna tanpa memori pengguna, riwayat viewer, saldo maupun",
+          "identitas akun."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SDK",
+    "kind": "baseline",
+    "title": "SDK lintas aplikasi",
+    "refs": [
+      "PACKAGE",
+      "RIG",
+      "IK",
+      "FACE",
+      "CAST"
+    ],
+    "source_page_v2": 9,
+    "section": "Karakter",
+    "summary_lines": [
+      "Aplikasi memanggil command yang sama melalui Character Runtime. Adapter",
+      "aplikasi menerjemahkan target semantik ke posisi, objek dan izin yang berlaku",
+      "dalam ruang tersebut."
+    ],
+    "items": [
+      {
+        "key": "SDK.01",
+        "label": "Warisan gerak",
+        "text_lines": [
+          "Pilih rig humanoid, chibi, quadruped, burung, robot atau makhluk lain. Warisi",
+          "gerak dasar dan gestur sosial. Luna dapat mengganti walk dan wave secara",
+          "lokal."
+        ]
+      },
+      {
+        "key": "SDK.02",
+        "label": "Game live",
+        "text_lines": [
+          "walk(table), drink(coffee), wave() dan pet(cat) menggunakan posisi dunia,",
+          "reservasi objek dan aturan interaksi. Tangan harus bebas sebelum mengambil",
+          "cangkir."
+        ]
+      },
+      {
+        "key": "SDK.03",
+        "label": "Ruang kerja AI",
+        "text_lines": [
+          "thinking saat agen berpikir, read saat membaca, point(document) ketika",
+          "menunjuk dokumen, explain untuk penjelasan dan celebrate setelah tugas",
+          "selesai."
+        ]
+      },
+      {
+        "key": "SDK.04",
+        "label": "Pendamping desktop",
+        "text_lines": [
+          "sleep, wake_up, notify dan look_at(cursor) memakai koordinat layar. Aplikasi",
+          "pendidikan menambahkan teach dan demonstrate. Presenter memakai speak dan",
+          "present."
+        ]
+      },
+      {
+        "key": "SDK.05",
+        "label": "Hasil command",
+        "text_lines": [
+          "Kembalikan ID permintaan dan status accepted, queued, completed, cancelled",
+          "atau failed. Jika target hilang, kirim alasan yang dapat ditampilkan aplikasi."
+        ]
+      },
+      {
+        "key": "SDK.06",
+        "label": "Retargeting",
+        "text_lines": [
+          "Petakan nama sendi dan pose netral, sesuaikan langkah terhadap panjang kaki",
+          "lalu koreksi kontak dengan IK. Uji perbedaan proporsi dan rig yang kehilangan",
+          "sendi."
+        ]
+      },
+      {
+        "key": "SDK.07",
+        "label": "Kontrak minimal",
+        "text_lines": [
+          "await luna.command(\"point\", {target: \"document\"}) meminta gerak menunjuk.",
+          "Adapter harus menyatakan target tersedia. Jika tidak, aplikasi dapat memilih",
+          "gestur penjelasan umum."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RIG",
+    "kind": "baseline",
+    "title": "Anatomi parametrik",
+    "refs": [
+      "PACKAGE",
+      "SDK",
+      "IK",
+      "FACE"
+    ],
+    "source_page_v2": 10,
+    "section": "Karakter",
+    "summary_lines": [
+      "Gunakan tinggi H sebagai satuan referensi. Contoh kartun memakai H = 1.000",
+      "unit lokal. Simpan ukuran relatif agar karakter dapat diperbesar tanpa",
+      "mengubah definisi gerak."
+    ],
+    "items": [
+      {
+        "key": "RIG.01",
+        "label": "Proporsi vertikal",
+        "text_lines": [
+          "Kepala, badan dan kaki masing-masing 28%, 31%, 41%. Alternatif semi-realistis",
+          "20/35/45 dan chibi 35/30/35. Ketiga segmen utama berjumlah 100%."
+        ]
+      },
+      {
+        "key": "RIG.02",
+        "label": "Dimensi contoh",
+        "text_lines": [
+          "Kepala 280, lebar bahu 260, pinggul 220, lengan atas 150, lengan bawah 140,",
+          "tangan 70, paha 210, betis 200. Jarak mata 80 dan skala mata 1,2."
+        ]
+      },
+      {
+        "key": "RIG.03",
+        "label": "Hierarki tubuh",
+        "text_lines": [
+          "Root ke pinggul, paha, betis dan telapak kaki. Dari tulang belakang ke dada,",
+          "bahu, siku, pergelangan dan tangan. Kepala membawa rambut, alis, mata, kelopak",
+          "serta mulut."
+        ]
+      },
+      {
+        "key": "RIG.04",
+        "label": "Sendi lokal",
+        "text_lines": [
+          "Setiap joint menyimpan parent, panjang segmen, sumbu, sudut awal dan batas.",
+          "Contoh siku kanan mulai 15 derajat, rentang 0 sampai 145, stiffness 0,8 dan",
+          "damping 0,6."
+        ]
+      },
+      {
+        "key": "RIG.05",
+        "label": "Titik kontak",
+        "text_lines": [
+          "Sediakan anchor untuk genggaman, bibir, telapak kaki, kursi dan aksesori.",
+          "Bedakan ukuran gambar dari jarak antarsendi agar ketebalan sepatu tidak",
+          "terhitung dua kali."
+        ]
+      },
+      {
+        "key": "RIG.06",
+        "label": "Validasi di laboratorium",
+        "text_lines": [
+          "Ubah tinggi dan lebar bahu, lalu uji berdiri, duduk dan meraih. Pastikan",
+          "sambungan tetap rapat, lutut menekuk sesuai arah, dan kaki yang menapak tidak",
+          "bergeser."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "IK",
+    "kind": "baseline",
+    "title": "Menghitung posisi tangan",
+    "refs": [
+      "PACKAGE",
+      "SDK",
+      "RIG",
+      "FACE"
+    ],
+    "source_page_v2": 11,
+    "section": "Karakter",
+    "summary_lines": [
+      "Pada rig 2D, tetapkan bahu di (x0, y0), dua panjang tulang L1 dan L2 serta",
+      "sudut lokal a dan b. Gunakan radian dalam solver. Konversi arah sumbu Y secara",
+      "konsisten saat menggambar."
+    ],
+    "items": [
+      {
+        "key": "IK.01",
+        "label": "Forward kinematics",
+        "text_lines": [
+          "x = x0 + L1 cos(a) + L2 cos(a+b)     /     y = y0 + L1 sin(a) + L2 sin(a+b).",
+          "Sudut yang diketahui menghasilkan posisi tangan saat berjalan atau melambai."
+        ]
+      },
+      {
+        "key": "IK.02",
+        "label": "Inverse kinematics",
+        "text_lines": [
+          "Untuk selisih target dx dan dy, d² = dx² + dy². Hitung c = (d² - L1² - L2²) /",
+          "(2 L1 L2). Setelah uji jangkauan, batasi c ke [-1, 1] untuk meredam galat",
+          "numerik."
+        ]
+      },
+      {
+        "key": "IK.03",
+        "label": "Pilih tekukan",
+        "text_lines": [
+          "b = ±acos(c). Hitung a = atan2(dy, dx) - atan2(L2 sin(b), L1 + L2 cos(b)).",
+          "Pilih cabang yang memenuhi batas sendi dan paling dekat dengan pose",
+          "sebelumnya."
+        ]
+      },
+      {
+        "key": "IK.04",
+        "label": "Uji jangkauan",
+        "text_lines": [
+          "Secara geometris, |L1 - L2| sampai L1 + L2 dapat dicapai sebelum batas sendi",
+          "diterapkan. Cegah panjang nol dan tangani target tepat di bahu tanpa pembagian",
+          "nol."
+        ]
+      },
+      {
+        "key": "IK.05",
+        "label": "Contoh cangkir",
+        "text_lines": [
+          "Dengan L1 = 150 dan L2 = 140, rentang awal 10 sampai 290 unit. Cangkir sejauh",
+          "320 unit memerlukan langkah mendekat. Hitung ulang setelah kaki stabil."
+        ]
+      },
+      {
+        "key": "IK.06",
+        "label": "Kriteria gerak",
+        "text_lines": [
+          "Jika dua cabang melanggar batas, geser badan atau cari posisi berdiri lain.",
+          "Batasi percobaan. Lepaskan reservasi bila objek sudah berpindah atau jalur",
+          "tertutup."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FACE",
+    "kind": "baseline",
+    "title": "Wajah dan gerak kecil",
+    "refs": [
+      "PACKAGE",
+      "SDK",
+      "RIG",
+      "IK"
+    ],
+    "source_page_v2": 12,
+    "section": "Karakter",
+    "summary_lines": [
+      "Ekspresi dibentuk oleh parameter mata kiri dan kanan, alis, bukaan mulut,",
+      "senyum, pipi dan kemiringan kepala. Gunakan urutan mata, senyum, mulut, alis",
+      "dan pipi untuk membaca preset di bawah."
+    ],
+    "items": [
+      {
+        "key": "FACE.01",
+        "label": "Empat preset",
+        "text_lines": [
+          "Happy (0,75 / 0,90 / 0,20 / 0,30 / 0,80), sad (0,55 / -0,70 / 0,10 / 0,40 /",
+          "0), angry (0,65 / -0,40 / 0,25 / -0,80 / 0,10), surprised (1 / 0 / 0,90 / 1 /",
+          "0,10)."
+        ]
+      },
+      {
+        "key": "FACE.02",
+        "label": "Campuran",
+        "text_lines": [
+          "Gabungkan 60% senang, 30% terkejut dan 10% malu. Normalisasi bobot dan batasi",
+          "setiap parameter. Untuk transisi gunakan P(t) = (1-t)Pawal + tPtujuan dengan t",
+          "dari 0 sampai 1."
+        ]
+      },
+      {
+        "key": "FACE.03",
+        "label": "Napas dan langkah",
+        "text_lines": [
+          "Simpangan napas y = A sin(2 pi f t + fase). Ayunan lengan mengikuti fase",
+          "langkah kaki berlawanan. Variasikan fase tiap individu agar kerumunan tidak",
+          "bergerak serempak."
+        ]
+      },
+      {
+        "key": "FACE.04",
+        "label": "Rambut dan baju",
+        "text_lines": [
+          "Gunakan pegas teredam F = -kx - cv untuk simpangan x dan kecepatan v. Batasi",
+          "simpangan, gunakan langkah waktu tetap dan uji saat kepala berbalik cepat."
+        ]
+      },
+      {
+        "key": "FACE.05",
+        "label": "Tatapan dan suara",
+        "text_lines": [
+          "Mata mengikuti target dengan batas sudut dan penghalusan. Jeda kedip mengikuti",
+          "aktivitas. Bentuk mulut mengikuti viseme suara sambil mempertahankan ekspresi",
+          "pipi."
+        ]
+      },
+      {
+        "key": "FACE.06",
+        "label": "Pratinjau",
+        "text_lines": [
+          "Bandingkan pose diam selama 30 detik pada tiga tingkat energi. Napas, kedip",
+          "dan arah mata harus terbaca tanpa menggeser posisi akar karakter."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ATOM",
+    "kind": "baseline",
+    "title": "Dari rutinitas ke gerak atomik",
+    "refs": [
+      "COMPOSE",
+      "SCHED",
+      "UTILITY",
+      "MODEL",
+      "CACHE"
+    ],
+    "source_page_v2": 13,
+    "section": "Aksi",
+    "summary_lines": [
+      "Urutan desain dimulai dari skenario, aktivitas, action, subaction, atomic",
+      "action, lalu kanal animasi. Contoh rutinitas pagi menghubungkan bangun,",
+      "berjalan ke dapur, minum kopi dan bekerja."
+    ],
+    "items": [
+      {
+        "key": "ATOM.01",
+        "label": "01  LookAt",
+        "text_lines": [
+          "Putar kepala, arahkan mata, lalu kedip. Validasi cangkir masih ada. Jika",
+          "terlalu jauh, cari titik berdiri dan berjalan mendekat sebelum tangan",
+          "bergerak."
+        ]
+      },
+      {
+        "key": "ATOM.02",
+        "label": "02  Reach + Grab",
+        "text_lines": [
+          "Pesan tangan dan cangkir. Putar bahu, rentangkan lengan, arahkan pergelangan",
+          "dan buka jari. Tutup jari setelah kontak lalu pasang cangkir pada slot tangan."
+        ]
+      },
+      {
+        "key": "ATOM.03",
+        "label": "03  Sip",
+        "text_lines": [
+          "Angkat tangan, buka mulut dan miringkan kepala secara paralel. Arahkan bibir",
+          "cangkir ke mulut. Setelah jeda contoh 500 ms, putar suara dan kurangi cairan",
+          "satu kali."
+        ]
+      },
+      {
+        "key": "ATOM.04",
+        "label": "04  PutDown",
+        "text_lines": [
+          "Kembalikan cangkir ke permukaan yang sah. Lepas kait, buka tangan, tarik",
+          "lengan dan pulihkan pose. Ubah ekspresi menjadi senang bila berhasil."
+        ]
+      },
+      {
+        "key": "ATOM.05",
+        "label": "Pustaka atomik",
+        "text_lines": [
+          "MoveTo, RotateTo, ScaleTo, BendJoint, ReachIK, Step, Jump, Turn, Blink, Smile,",
+          "TrackTarget, Attach, Detach, Spawn, Destroy, ApplyForce dan SetVelocity."
+        ]
+      },
+      {
+        "key": "ATOM.06",
+        "label": "Efek pendukung",
+        "text_lines": [
+          "PlaySound, StopSound, FadeAudio, EmitParticle, Flash, Fade, Zoom, Pan, Shake,",
+          "Follow, Wait, Check, SetState dan EmitEvent memakai kontrak waktu yang sama."
+        ]
+      },
+      {
+        "key": "ATOM.07",
+        "label": "Pemakaian ulang",
+        "text_lines": [
+          "Untuk mengambil apel, bunga, pedang atau hadiah, ganti anchor, orientasi",
+          "genggaman dan syarat berat. Komposisi LookAt, Reach, Grab dan Release tetap",
+          "dapat dipakai."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "COMPOSE",
+    "kind": "baseline",
+    "title": "Komposisi dan editor alur",
+    "refs": [
+      "ATOM",
+      "SCHED",
+      "UTILITY",
+      "MODEL",
+      "CACHE"
+    ],
+    "source_page_v2": 14,
+    "section": "Aksi",
+    "summary_lines": [
+      "Simpan aksi sebagai data berversi. Loader menolak operator asing, durasi",
+      "negatif, referensi putus dan perulangan yang tidak pernah menyerahkan waktu ke",
+      "scheduler. Contoh sintaks berikut bersifat ilustratif."
+    ],
+    "items": [
+      {
+        "key": "COMPOSE.01",
+        "label": "Urutan dan waktu",
+        "text_lines": [
+          "sequence menjalankan anak berurutan. parallel menunggu semua anak. wait",
+          "menunda menurut jam simulasi. waitUntil menunggu kondisi dengan tenggat."
+        ]
+      },
+      {
+        "key": "COMPOSE.02",
+        "label": "Pengulangan",
+        "text_lines": [
+          "repeat membatasi jumlah putaran. loop berjalan sampai pembatalan. condition",
+          "memilih cabang. random dan weightedRandom memakai seed untuk variasi yang",
+          "dapat diputar ulang."
+        ]
+      },
+      {
+        "key": "COMPOSE.03",
+        "label": "Kompetisi dan gagal",
+        "text_lines": [
+          "race mengambil hasil pertama dan membersihkan peserta lain. interrupt meminta",
+          "penghentian aman. timeout membatasi durasi. retry membatasi percobaan.",
+          "fallback memilih alternatif."
+        ]
+      },
+      {
+        "key": "COMPOSE.04",
+        "label": "Contoh dance",
+        "text_lines": [
+          "repeat(4, sequence(parallel(geserKiri, angkatKiri, tengokKiri),",
+          "parallel(geserKanan, angkatKanan, tengokKanan))). Parameter contoh ±10 unit",
+          "badan dan ±15 derajat kepala."
+        ]
+      },
+      {
+        "key": "COMPOSE.05",
+        "label": "Contoh greet_viewer",
+        "text_lines": [
+          "Versi 1, prioritas 50, jeda 5.000 ms. Jika tidur, tampilkan simbol tidur. Jika",
+          "terjaga, tatap kamera, tersenyum dan lambaikan tangan kanan tiga kali."
+        ]
+      },
+      {
+        "key": "COMPOSE.06",
+        "label": "Penutup sapaan",
+        "text_lines": [
+          "Ucapkan salam dengan nama tampilan yang sudah disaring, tunggu 1.000 ms, lalu",
+          "periksa kembali aktivitas sebelumnya. Jika target hilang, minta controller",
+          "memilih aktivitas baru."
+        ]
+      },
+      {
+        "key": "COMPOSE.07",
+        "label": "Editor visual",
+        "text_lines": [
+          "Node ViewerJoined menuju CheckCooldown lalu IsSleeping. Setiap cabang",
+          "menampilkan prasyarat, durasi, kanal dan alasan gagal. Simpan hasil editor",
+          "sebagai data yang sama dengan runtime."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SCHED",
+    "kind": "baseline",
+    "title": "Antrean dan interupsi",
+    "refs": [
+      "ATOM",
+      "COMPOSE",
+      "UTILITY",
+      "MODEL",
+      "CACHE"
+    ],
+    "source_page_v2": 15,
+    "section": "Aksi",
+    "summary_lines": [
+      "Satu karakter boleh berjalan, membawa keranjang di kiri, melambaikan tangan",
+      "kanan dan menyapa penonton bersamaan. Scheduler memeriksa konflik per kanal",
+      "sebelum menjalankan aksi."
+    ],
+    "items": [
+      {
+        "key": "SCHED.01",
+        "label": "Lapisan",
+        "text_lines": [
+          "Locomotion, tubuh atas, tangan kiri, tangan kanan, kepala, wajah, mata, suara",
+          "dan gerak sekunder. Napas bersifat aditif. Dua aksi eksklusif tidak boleh",
+          "memiliki sendi yang sama."
+        ]
+      },
+      {
+        "key": "SCHED.02",
+        "label": "Kontrak wave_hand",
+        "text_lines": [
+          "Kanal arm.right dan hand.right, prioritas gestur 30, interruptible aktif,",
+          "blendIn 200 ms dan blendOut 300 ms. Jika sibuk, gunakan kiri, letakkan barang,",
+          "tunda atau tersenyum."
+        ]
+      },
+      {
+        "key": "SCHED.03",
+        "label": "Prioritas awal",
+        "text_lines": [
+          "100 pemulihan, 90 darurat, 80 event khusus, 70 hadiah, 60 cerita, 50 viewer,",
+          "40 sosial, 30 rutinitas, 20 mandiri, 10 idle dan 0 napas. Hak akses selalu",
+          "diperiksa dahulu."
+        ]
+      },
+      {
+        "key": "SCHED.04",
+        "label": "Siklus normal",
+        "text_lines": [
+          "Created ke Queued lalu Running. canStart memeriksa kondisi lagi. onStart",
+          "memesan sumber daya, onUpdate memajukan waktu. Paused dapat dilanjutkan",
+          "melalui onResume."
+        ]
+      },
+      {
+        "key": "SCHED.05",
+        "label": "Jalur keluar",
+        "text_lines": [
+          "Completed, Failed, Cancelled dan Interrupted memicu pembersihan. onError",
+          "memilih pemulihan terbatas. onCleanup harus aman dipanggil ulang. Antre ulang",
+          "hanya bila niat masih relevan."
+        ]
+      },
+      {
+        "key": "SCHED.06",
+        "label": "Lonjakan komentar",
+        "text_lines": [
+          "Gabungkan tiga !dance yang setara dalam satu jendela. Beri masa berlaku pada",
+          "!jump dan !run. Proses !rain di dunia. Pisahkan hadiah unik agar penggabungan",
+          "tidak menghapus hak pemain."
+        ]
+      },
+      {
+        "key": "SCHED.07",
+        "label": "Uji kegagalan",
+        "text_lines": [
+          "Interupsi saat gelas berada di tangan. Akhiri kontak di titik aman, kembalikan",
+          "gelas atau tetapkan pemegang sah, lepaskan kanal, periksa inventaris, lalu",
+          "kembali ke idle."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "UTILITY",
+    "kind": "baseline",
+    "title": "Pilihan lokal yang terukur",
+    "refs": [
+      "ATOM",
+      "COMPOSE",
+      "SCHED",
+      "MODEL",
+      "CACHE"
+    ],
+    "source_page_v2": 16,
+    "section": "Kecerdasan",
+    "summary_lines": [
+      "State machine membatasi kondisi sah. Behavior tree mengurutkan pekerjaan.",
+      "Utility AI membandingkan kebutuhan. Rule Engine menangani aturan dunia dan",
+      "izin. Semua dapat berjalan tanpa layanan model."
+    ],
+    "items": [
+      {
+        "key": "UTILITY.01",
+        "label": "Luna sebagai individu",
+        "text_lines": [
+          "Ramah 0,9, berani 0,3, ingin tahu 0,8, ceria 0,7 dan malas 0,2. Simpan",
+          "kebutuhan, emosi beserta intensitas, inventaris, ingatan terbatas dan relasi",
+          "Budi 85 serta kucing 95."
+        ]
+      },
+      {
+        "key": "UTILITY.02",
+        "label": "Rumus umum",
+        "text_lines": [
+          "U(a,s) = jumlah bobot × respons kondisi + bonus - biaya - penalti. Saring",
+          "kandidat yang mustahil dahulu. Penalti mencakup pengulangan, risiko dan biaya",
+          "memutus aktivitas."
+        ]
+      },
+      {
+        "key": "UTILITY.03",
+        "label": "Keadaan contoh",
+        "text_lines": [
+          "Energi E = 35, lapar H = 80, bahagia B = 65, rasa ingin tahu K = 70, kebutuhan",
+          "sosial S = 45, stres T = 10 dan bosan O = 60. Seluruh kebutuhan memakai skala",
+          "0 sampai 100."
+        ]
+      },
+      {
+        "key": "UTILITY.04",
+        "label": "Hitung kandidat",
+        "text_lines": [
+          "Makan = 0,8H + 0,2(100-E) = 77. Tidur = 0,9(100-E) + 0,1T = 59,5. Jelajah =",
+          "0,6K + 0,4E = 56. Tari = 0,4B + 0,4E + 0,2O = 52. Bicara = 0,7S + 0,3B = 51."
+        ]
+      },
+      {
+        "key": "UTILITY.05",
+        "label": "Perubahan keputusan",
+        "text_lines": [
+          "Jika makanan ada, makan menang. Bunga bernilai 95 dapat mendahului pada titik",
+          "interupsi aman. Skor kebutuhan dibandingkan di antara pilihan yang diizinkan",
+          "scheduler."
+        ]
+      },
+      {
+        "key": "UTILITY.06",
+        "label": "Variasi perilaku",
+        "text_lines": [
+          "Saat energi di bawah 20, respons !dance dapat berupa keluhan lelah. Jika",
+          "sedih, pilih tarian pelan. Gunakan ambang pergantian agar selisih skor kecil",
+          "tidak membuat karakter bolak-balik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "MODEL",
+    "kind": "baseline",
+    "title": "Batas kerja model GPT",
+    "refs": [
+      "ATOM",
+      "COMPOSE",
+      "SCHED",
+      "UTILITY",
+      "CACHE",
+      "RULES",
+      "COST"
+    ],
+    "source_page_v2": 17,
+    "section": "Kecerdasan",
+    "summary_lines": [
+      "Alur permainan dan aksi tersedia sebelum live. Model hanya membantu memahami",
+      "bahasa atau memilih kandidat resmi. Simulasi harus lulus uji dengan API key",
+      "kosong dan layanan model dinonaktifkan."
+    ],
+    "items": [
+      {
+        "key": "MODEL.01",
+        "label": "Produksi aset",
+        "text_lines": [
+          "Model besar mengusulkan anatomi, proporsi, ekspresi, kepribadian dan perilaku",
+          "kompleks. Model visual membantu variasi aset. Solver menguji geometri. Manusia",
+          "menyetujui hasil sebelum publikasi."
+        ]
+      },
+      {
+        "key": "MODEL.02",
+        "label": "Kelas kecil",
+        "text_lines": [
+          "Mini dapat membantu evaluasi dan metadata. Nano atau pengklasifikasi lokal",
+          "menangani intent, ekstraksi parameter dan ranking. Pilih model terkecil yang",
+          "lolos kumpulan uji bahasa penonton."
+        ]
+      },
+      {
+        "key": "MODEL.03",
+        "label": "Urutan saat live",
+        "text_lines": [
+          "Coba parser command, kamus, cache dan aturan lokal. Jika makna masih ambigu,",
+          "cek anggaran, kirim konteks minimum, lalu validasi hasil. Gunakan respons",
+          "lokal ketika ragu."
+        ]
+      },
+      {
+        "key": "MODEL.04",
+        "label": "Contoh komentar",
+        "text_lines": [
+          "“Budi coba hibur Luna, dia lagi sedih.” Kirim kondisi Budi idle, Luna sad",
+          "serta kandidat comfort, give_flower, tell_joke, ignore. Hasil yang diterima",
+          "dapat berupa Budi / Luna / comfort."
+        ]
+      },
+      {
+        "key": "MODEL.05",
+        "label": "Pagar eksekusi",
+        "text_lines": [
+          "Tolak ID di luar daftar, parameter salah tipe dan respons kedaluwarsa. Periksa",
+          "ulang izin aktor dan state. Model tidak membuat skrip, keyframe, koordinat,",
+          "transisi baru atau perubahan saldo."
+        ]
+      },
+      {
+        "key": "MODEL.06",
+        "label": "Pemilihan penyedia",
+        "text_lines": [
+          "DecisionProvider.chooseAction(context, candidates) menerima implementasi",
+          "Mathematical, RuleBased, Cached, LocalModel, OpenAI atau Fallback. Versi model",
+          "ditentukan saat integrasi."
+        ]
+      },
+      {
+        "key": "MODEL.07",
+        "label": "Tolok ukur",
+        "text_lines": [
+          "Target awal 95-100% keputusan rutin selesai lokal. Pisahkan anggaran TTS. Ukur",
+          "akurasi intent, biaya, latensi dan kesalahan pemilihan pada contoh Indonesia,",
+          "slang, salah ketik, negasi dan komentar campuran."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CACHE",
+    "kind": "baseline",
+    "title": "Cache dan anggaran global",
+    "refs": [
+      "ATOM",
+      "COMPOSE",
+      "SCHED",
+      "UTILITY",
+      "MODEL"
+    ],
+    "source_page_v2": 18,
+    "section": "Kecerdasan",
+    "summary_lines": [
+      "Biaya model mengikuti jumlah kasus ambigu yang disetujui. Sepuluh ribu",
+      "karakter yang masing-masing meminta satu keputusan setiap menit akan",
+      "menghasilkan 14,4 juta panggilan per hari. Gunakan satu gerbang bersama."
+    ],
+    "items": [
+      {
+        "key": "CACHE.01",
+        "label": "Kamus dan intent",
+        "text_lines": [
+          "Petakan dance, menari, joget dan goyang ke satu intent. Simpan “Luna joget",
+          "dong” sebagai niat, bukan izin permanen. Bedakan kalimat “jangan joget”",
+          "sebelum mencocokkan kata."
+        ]
+      },
+      {
+        "key": "CACHE.02",
+        "label": "Kunci keputusan",
+        "text_lines": [
+          "Sertakan gameState, emotion, rentang energi, intent, daftar kandidat, versi",
+          "aturan serta konteks relevan. Jalankan ulang validasi objek dan hak pemain",
+          "pada setiap cache hit."
+        ]
+      },
+      {
+        "key": "CACHE.03",
+        "label": "Promosi aturan",
+        "text_lines": [
+          "Catat keputusan berulang, evaluasi di luar live, tambahkan kasus uji lalu",
+          "setujui aturan lokal. Naikkan ruleVersion untuk membatalkan hasil cache yang",
+          "sudah usang."
+        ]
+      },
+      {
+        "key": "CACHE.04",
+        "label": "Batas contoh",
+        "text_lines": [
+          "Maksimum 2 panggilan per menit, 60 per jam dan 500 per hari untuk seluruh",
+          "dunia. Batasi input 300 token, output 50 token dan waktu tunggu 2 detik. Batas",
+          "yang tercapai dahulu berlaku."
+        ]
+      },
+      {
+        "key": "CACHE.05",
+        "label": "Volume harian",
+        "text_lines": [
+          "Pada 60 panggilan per detik ada 5.184.000 panggilan per hari. Satu per detik",
+          "menghasilkan 86.400, per 10 detik 8.640, per menit 1.440. Simulasi lokal murni",
+          "memakai nol."
+        ]
+      },
+      {
+        "key": "CACHE.06",
+        "label": "Operasi",
+        "text_lines": [
+          "Gabungkan kasus independen bila aman. Jangan kirim identitas akun mentah. Ukur",
+          "hit cache, alasan melewati model, waktu respons dan pemakaian token. Jika",
+          "anggaran habis, lanjutkan lokal."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "JOIN",
+    "kind": "baseline",
+    "title": "Saat penonton bergabung",
+    "refs": [
+      "CHAT",
+      "TRADE",
+      "FLOW",
+      "VILLAGE",
+      "LOD",
+      "GPU",
+      "CAST"
+    ],
+    "source_page_v2": 19,
+    "section": "Pemain",
+    "summary_lines": [
+      "Luna, Budi dan Momo menjadi pemeran utama. Pedagang, petani serta penjaga",
+      "mengisi peran NPC. Ketika Andi, Sinta, Kevin dan Rina mengetik !join, tiap",
+      "orang memperoleh individu yang dapat berkembang."
+    ],
+    "items": [
+      {
+        "key": "JOIN.01",
+        "label": "Identitas",
+        "text_lines": [
+          "Gunakan pasangan platform dan ID stabil jika tersedia. Nama tampilan boleh",
+          "berubah. Jika ID stabil tidak tersedia, pertahankan profil sesi sampai",
+          "mekanisme pengaitan akun disepakati."
+        ]
+      },
+      {
+        "key": "JOIN.02",
+        "label": "Character Factory",
+        "text_lines": [
+          "Cari profil dahulu. Untuk pengguna baru, turunkan seed dari identitas",
+          "internal, pasang humanoid_chibi_v1 dan pilih bagian tubuh yang kompatibel.",
+          "Simpan pilihan final dan versi generator."
+        ]
+      },
+      {
+        "key": "JOIN.03",
+        "label": "Variasi",
+        "text_lines": [
+          "8 kepala × 30 rambut × 16 warna × 12 mata × 8 mulut × 25 pakaian × 15 celana ×",
+          "10 sepatu × 20 aksesori menghasilkan 27.648.000.000 kombinasi teoritis sebelum",
+          "penyaringan."
+        ]
+      },
+      {
+        "key": "JOIN.04",
+        "label": "Profil Andi",
+        "text_lines": [
+          "player_000128, seed 873291, level 12, XP 1.540, koin 350, petani. Kekuatan 12,",
+          "kecepatan 8, kecerdasan 15, keberuntungan 6. Inventaris berisi kayu, apel dan",
+          "pancing."
+        ]
+      },
+      {
+        "key": "JOIN.05",
+        "label": "Perkembangan",
+        "text_lines": [
+          "Catat rumah, hewan, kebun, kostum, skill, reputasi, relasi dan pencapaian",
+          "first_harvest serta village_founder. Muat kembali progres saat sesi",
+          "berikutnya."
+        ]
+      },
+      {
+        "key": "JOIN.06",
+        "label": "Controller hibrida",
+        "text_lines": [
+          "Joining ke Autonomous lalu ViewerCommand dan Executing. Setelah selesai",
+          "kembali mandiri. Saat AFK, tidur atau arsipkan sesuai aturan. Controller lain",
+          "mencakup story dan workspace_agent."
+        ]
+      },
+      {
+        "key": "JOIN.07",
+        "label": "Jejak satu sesi",
+        "text_lines": [
+          "10.00 Andi masuk dan melambai. 10.00.10 !fish membawanya ke sungai. 10.03 rasa",
+          "lapar memicu penyimpanan pancing. 10.04 !dance masuk dan diperiksa terhadap",
+          "energi terbaru."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CHAT",
+    "kind": "baseline",
+    "title": "Bahasa interaksi live",
+    "refs": [
+      "JOIN",
+      "TRADE",
+      "FLOW",
+      "VILLAGE",
+      "LOD",
+      "GPU"
+    ],
+    "source_page_v2": 20,
+    "section": "Pemain",
+    "summary_lines": [
+      "Parser memisahkan nama perintah, target dan argumen. Tampilkan alasan yang",
+      "singkat jika command ditunda atau ditolak. Cegah satu akun memenuhi seluruh",
+      "antrean dengan batas per akun dan per dunia."
+    ],
+    "items": [
+      {
+        "key": "CHAT.01",
+        "label": "Individu",
+        "text_lines": [
+          "!join, !walk, !run, !dance, !jump, !sleep, !wake, !eat, !drink, !fish, !farm,",
+          "!mine, !work, !explore dan !inventory. Aktor default adalah avatar pengirim."
+        ]
+      },
+      {
+        "key": "CHAT.02",
+        "label": "Sosial",
+        "text_lines": [
+          "!wave @Sinta, !follow @Kevin, !give @Luna apple, !help @Budi, !invite @Rina,",
+          "!trade @Andi, !race @Kevin dan !duet @Sinta. Minta persetujuan untuk kegiatan",
+          "bersama yang memerlukannya."
+        ]
+      },
+      {
+        "key": "CHAT.03",
+        "label": "Kelompok",
+        "text_lines": [
+          "!party, !jointeam red, !build house, !defend village, !explore cave, !start",
+          "race dan !vote rain. Tampilkan kapasitas tim, syarat masuk dan tenggat."
+        ]
+      },
+      {
+        "key": "CHAT.04",
+        "label": "Penampilan",
+        "text_lines": [
+          "!wear farmer, !hair 12, !color blue, !equip sword, !pet cat serta !job",
+          "fisherman. Validasi kepemilikan dan kecocokan slot sebelum mengganti visual."
+        ]
+      },
+      {
+        "key": "CHAT.05",
+        "label": "Peristiwa dunia",
+        "text_lines": [
+          "!rain, !night, !light, !spawn cat, !fireworks, !feed luna dan !gift luna",
+          "flower mengikuti aturan skenario. Contoh 100 likes memberi energi bersama bila",
+          "adapter menyediakan event yang cocok."
+        ]
+      },
+      {
+        "key": "CHAT.06",
+        "label": "Bahasa bebas",
+        "text_lines": [
+          "“Luna kayaknya lapar, kasih dia apel dong” menjadi give_item, target Luna,",
+          "item apple, jumlah 1. Validasi pemilik, stok dan izin sebelum animasi muncul."
+        ]
+      },
+      {
+        "key": "CHAT.07",
+        "label": "Aturan kendali",
+        "text_lines": [
+          "Perintah ke pemeran utama merupakan usulan yang ditimbang controller. Jangan",
+          "menganggap penyebutan nama sebagai hak mengendalikan avatar pemain lain."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TRADE",
+    "kind": "baseline",
+    "title": "Dua karakter, satu transaksi",
+    "refs": [
+      "JOIN",
+      "CHAT",
+      "FLOW",
+      "VILLAGE",
+      "LOD",
+      "GPU"
+    ],
+    "source_page_v2": 21,
+    "section": "Pemain",
+    "summary_lines": [
+      "Andi mengirim !give @Sinta apple. Interaction Coordinator mengelola peserta,",
+      "persetujuan, ruang berdiri dan perpindahan inventaris. Animasi kedua peserta",
+      "harus selaras dengan hasil transaksi."
+    ],
+    "items": [
+      {
+        "key": "TRADE.01",
+        "label": "01  Resolve",
+        "text_lines": [
+          "Temukan kedua ID. Pastikan apel milik Andi dan Sinta dapat menerima. Jika nama",
+          "ambigu, minta target yang jelas. Jika Sinta tidur, tunda atau batalkan sesuai",
+          "aturan."
+        ]
+      },
+      {
+        "key": "TRADE.02",
+        "label": "02  Reserve",
+        "text_lines": [
+          "Pesan satu apel, slot penerima dan kanal tangan dengan tenggat. Gunakan urutan",
+          "reservasi yang konsisten agar dua pemain yang saling memberi tidak saling",
+          "menunggu tanpa batas."
+        ]
+      },
+      {
+        "key": "TRADE.03",
+        "label": "03  Approach",
+        "text_lines": [
+          "Cari dua titik yang dapat dijangkau. Andi berjalan, Sinta menghadap Andi. Jika",
+          "sasaran bergerak jauh, hitung ulang secara terbatas lalu lepaskan reservasi",
+          "bila gagal."
+        ]
+      },
+      {
+        "key": "TRADE.04",
+        "label": "04  Synchronize",
+        "text_lines": [
+          "Tunggu kedua peserta siap. Andi mengulurkan tangan dan Sinta membuka telapak.",
+          "Tahan pose kontak sampai mesin mengonfirmasi kedua kondisi masih sah."
+        ]
+      },
+      {
+        "key": "TRADE.05",
+        "label": "05  Commit",
+        "text_lines": [
+          "Dalam satu transaksi dengan ID unik, kurangi satu apel dari Andi dan tambahkan",
+          "satu ke Sinta. Pindahkan kait visual mengikuti pemilik baru. Pengiriman ulang",
+          "memakai hasil transaksi yang sama."
+        ]
+      },
+      {
+        "key": "TRADE.06",
+        "label": "06  React",
+        "text_lines": [
+          "Sinta tersenyum dan Andi melambai. Jika animasi gagal sesudah commit, bangun",
+          "visual dari inventaris sah. Jika gagal sebelumnya, batalkan pesanan tanpa",
+          "mengubah kepemilikan."
+        ]
+      },
+      {
+        "key": "TRADE.07",
+        "label": "Invarian uji",
+        "text_lines": [
+          "Putuskan koneksi sebelum kontak, tepat saat kontak dan sesudahnya. Jumlah",
+          "total apel kedua pemain tetap sama. Tidak boleh ada tangan terkunci atau",
+          "barang tanpa pemilik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "FLOW",
+    "kind": "baseline",
+    "title": "Alur yang sudah disiapkan",
+    "refs": [
+      "JOIN",
+      "CHAT",
+      "TRADE",
+      "VILLAGE",
+      "LOD",
+      "GPU",
+      "CLOCK",
+      "CONTRACT"
+    ],
+    "source_page_v2": 22,
+    "section": "Dunia",
+    "summary_lines": [
+      "Desainer menentukan state, prasyarat, aksi sah dan transisi. Penonton mengubah",
+      "jalur melalui input. Contoh restoran menguji batas waktu, kontribusi bahan dan",
+      "kondisi gagal yang tetap menghasilkan akhir jelas."
+    ],
+    "items": [
+      {
+        "key": "FLOW.01",
+        "label": "Siklus restoran",
+        "text_lines": [
+          "Dalam mode restoran opsional dengan timer lokal, tutup, buka, pelanggan",
+          "datang, pesanan masuk, periksa bahan. Jika cukup, masak dan sajikan. Catat",
+          "reaksi pelanggan dan hadiah. Periksa jam tutup sebelum menerima pesanan",
+          "berikutnya."
+        ]
+      },
+      {
+        "key": "FLOW.02",
+        "label": "Bahan habis",
+        "text_lines": [
+          "waiting_for_ingredients mengizinkan ask_for_help, check_inventory, wait,",
+          "show_missing_item dan react_to_viewer. ingredients_received menuju cooking.",
+          "timeout menuju cancel_order."
+        ]
+      },
+      {
+        "key": "FLOW.03",
+        "label": "Kontribusi bersama",
+        "text_lines": [
+          "Rumah perlu 100 kayu, 100 batu dan 100 makanan. Saat stok 80/50/90, tampilkan",
+          "kekurangan 20/50/10. Setelah lengkap, pesan bahan sekali dan jalankan animasi",
+          "pembangunan."
+        ]
+      },
+      {
+        "key": "FLOW.04",
+        "label": "Voting cerita",
+        "text_lines": [
+          "Kotak misterius muncul. Buka voting 15 detik untuk membuka, mengabaikan atau",
+          "menghancurkan. Hasil contoh 60%, 25%, 15%. Tenggat voting tidak memajukan bab.",
+          "Simpan pemenang serta dampaknya untuk sesi berikut."
+        ]
+      },
+      {
+        "key": "FLOW.05",
+        "label": "Kasus batas",
+        "text_lines": [
+          "Tentukan aturan seri, suara ganda dan suara terlambat sebelum poll dibuka.",
+          "Jika tidak ada suara, pakai cabang default yang aman. Catat tick penutupan dan",
+          "keputusan final."
+        ]
+      },
+      {
+        "key": "FLOW.06",
+        "label": "Cerita spontan",
+        "text_lines": [
+          "Aturan stok, cuaca, perilaku hewan dan relasi dapat bertemu dalam urutan baru.",
+          "Setiap akibat tetap berasal dari transisi yang tersedia dan dapat dijelaskan",
+          "melalui log."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "VILLAGE",
+    "kind": "baseline",
+    "title": "Dari kemah ke kota",
+    "refs": [
+      "JOIN",
+      "CHAT",
+      "TRADE",
+      "FLOW",
+      "LOD",
+      "GPU"
+    ],
+    "source_page_v2": 23,
+    "section": "Dunia",
+    "summary_lines": [
+      "Jumlah peserta memengaruhi kepadatan dan pilihan aktivitas. Ambang berikut",
+      "merupakan contoh rancangan permainan. Gunakan kapasitas zona dan durasi",
+      "kepadatan sebelum memperluas wilayah."
+    ],
+    "items": [
+      {
+        "key": "VILLAGE.01",
+        "label": "1 sampai 10",
+        "text_lines": [
+          "Perkemahan, api unggun, rumah dan hutan kecil. Hari pertama berisi 3 penduduk,",
+          "10 makanan, tanpa bangunan, kayu, batu atau teknologi. Fokus pada pengenalan",
+          "profesi."
+        ]
+      },
+      {
+        "key": "VILLAGE.02",
+        "label": "11 sampai 50",
+        "text_lines": [
+          "Desa membuka kebun, sumur, toko dan rumah. Andi menjadi penebang, Sinta",
+          "bertani, Kevin membangun, Luna memasak dan Budi mencari batu."
+        ]
+      },
+      {
+        "key": "VILLAGE.03",
+        "label": "51 sampai 500",
+        "text_lines": [
+          "Kota terbagi menjadi hutan, pertanian, perumahan, tambang, pasar, balai kota,",
+          "bengkel dan sungai. Contoh hari ke-24 berisi 182 penduduk, 38 bangunan, 1.230",
+          "makanan, 850 kayu dan 425 batu."
+        ]
+      },
+      {
+        "key": "VILLAGE.04",
+        "label": "Di atas 500",
+        "text_lines": [
+          "Desa A, B dan C terhubung ke pusat kota, hutan, tambang, arena, pulau rahasia",
+          "dan area event. Simulasi jauh memakai detail rendah. Kamera berpindah saat",
+          "muncul peristiwa penting."
+        ]
+      },
+      {
+        "key": "VILLAGE.05",
+        "label": "Produksi",
+        "text_lines": [
+          "Petani menanam, menyiram dan panen. Penebang mencari pohon, menebang dan",
+          "mengumpulkan kayu. Pemancing mencari air, melempar kail dan menangkap ikan."
+        ]
+      },
+      {
+        "key": "VILLAGE.06",
+        "label": "Pengolahan",
+        "text_lines": [
+          "Pembangun mengumpulkan material lalu membangun atau memperbaiki. Koki",
+          "mengumpulkan bahan, memasak dan menyajikan. Pedagang membeli, menjual dan",
+          "menukar."
+        ]
+      },
+      {
+        "key": "VILLAGE.07",
+        "label": "Ekonomi dunia",
+        "text_lines": [
+          "Walk, Reach, Grab dan UseTool dipakai lintas profesi. Catat sumber dan",
+          "pemakaian tiap material. Saat penonton berkurang, turunkan beban simulasi",
+          "tanpa menghapus hasil pembangunan."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LOD",
+    "kind": "baseline",
+    "title": "Populasi bertingkat",
+    "refs": [
+      "JOIN",
+      "CHAT",
+      "TRADE",
+      "FLOW",
+      "VILLAGE",
+      "GPU"
+    ],
+    "source_page_v2": 24,
+    "section": "Skala",
+    "summary_lines": [
+      "Gunakan tingkat detail atau LOD yang berbeda untuk gambar, animasi dan",
+      "keputusan. Contoh berikut membagi 10.000 profil menjadi enam kelompok",
+      "eksklusif. Hanya 200 individu masuk kelompok visual."
+    ],
+    "items": [
+      {
+        "key": "LOD.01",
+        "label": "LOD 0  /  10",
+        "text_lines": [
+          "Pemeran dekat kamera memakai skeleton, IK, ekspresi dan fisika penuh. Sasaran",
+          "render dan skeleton 60 Hz, perilaku 5-10 Hz, kebutuhan 1 Hz, emosi 2 Hz."
+        ]
+      },
+      {
+        "key": "LOD.02",
+        "label": "LOD 1  /  40",
+        "text_lines": [
+          "Karakter yang terlihat jelas mempertahankan gestur penting. Kurangi detail",
+          "jari, rambut dan solver ketika ukuran gambar mengecil."
+        ]
+      },
+      {
+        "key": "LOD.03",
+        "label": "LOD 2  /  150",
+        "text_lines": [
+          "Karakter jauh memakai sprite atau klip sederhana. Perbarui visual 15-30 Hz,",
+          "skeleton 10-15 Hz, perilaku 1 Hz, kebutuhan dan emosi 0,5 Hz. IK opsional."
+        ]
+      },
+      {
+        "key": "LOD.04",
+        "label": "LOD 3  /  800",
+        "text_lines": [
+          "Di luar kamera, lewati render, IK dan skeleton. Perilaku ringan 0,1 Hz atau",
+          "ketika ada event. Waktu kedatangan dan perubahan stok tetap dijadwalkan."
+        ]
+      },
+      {
+        "key": "LOD.05",
+        "label": "LOD 4  /  2.000",
+        "text_lines": [
+          "Karakter dorman memakai selisih waktu sejak pembaruan terakhir. Batasi hasil",
+          "progres offline dan jangan menjalankan ulang setiap frame yang terlewat."
+        ]
+      },
+      {
+        "key": "LOD.06",
+        "label": "LOD 5  /  7.000",
+        "text_lines": [
+          "Profil tersimpan tanpa simulasi aktif. Saat kembali, pulihkan versi karakter,",
+          "lokasi aman dan progres. Hindari membuat instance kedua saat event join",
+          "diulang."
+        ]
+      },
+      {
+        "key": "LOD.07",
+        "label": "Peralihan",
+        "text_lines": [
+          "Gunakan ambang masuk dan keluar berbeda agar detail tidak berkedip di tepi",
+          "kamera. Saat promosi, pulihkan fase gerak dari waktu dunia. Ukur beban nyata",
+          "sebelum memilih kapasitas siaran."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "GPU",
+    "kind": "baseline",
+    "title": "Browser, GPU dan waktu",
+    "refs": [
+      "JOIN",
+      "CHAT",
+      "TRADE",
+      "FLOW",
+      "VILLAGE",
+      "LOD",
+      "BEAT"
+    ],
+    "source_page_v2": 25,
+    "section": "Skala",
+    "summary_lines": [
+      "Usulan awal memakai HTML untuk wadah aplikasi, CSS untuk panel, TypeScript",
+      "untuk logika dan canvas untuk keluaran. Prototipe awal 2.5D dapat memakai",
+      "PixiJS dan WebGL 2. Untuk dunia 3D Aria, uji rig dan kamera pada renderer 3D",
+      "sejak awal."
+    ],
+    "items": [
+      {
+        "key": "GPU.01",
+        "label": "Adapter renderer",
+        "text_lines": [
+          "Sediakan antarmuka yang menerima transform, pose, material dan kamera.",
+          "Three.js atau Babylon.js menjadi opsi 3D. Canvas 2D untuk debug, Web Audio",
+          "untuk suara dan Rapier sebagai opsi fisika."
+        ]
+      },
+      {
+        "key": "GPU.02",
+        "label": "Data bersama",
+        "text_lines": [
+          "Simpan definisi skeleton, geometri, atlas tekstur, klip, material dan action",
+          "satu kali. Instance membawa posisi, rotasi, skala, warna, indeks penampilan,",
+          "waktu klip, emosi dan state."
+        ]
+      },
+      {
+        "key": "GPU.03",
+        "label": "Beban GPU",
+        "text_lines": [
+          "Gunakan sprite batching, instancing bila cocok, animation texture, culling,",
+          "object pooling dan batas partikel. Turunkan bayangan atau efek lebih dahulu",
+          "ketika waktu frame meningkat."
+        ]
+      },
+      {
+        "key": "GPU.04",
+        "label": "Beban CPU",
+        "text_lines": [
+          "Float32Array menyimpan posisi, energi dan lapar. Uint8Array menyimpan kode",
+          "emosi, Uint16Array indeks aktivitas. Spatial grid atau quadtree membatasi",
+          "pencarian tetangga. Worker menangani tugas berat terukur."
+        ]
+      },
+      {
+        "key": "GPU.05",
+        "label": "Jadwal awal",
+        "text_lines": [
+          "Render 60 FPS, sampling animasi dan fisika 60 Hz, simulasi dunia 30 Hz,",
+          "perilaku 5 Hz, utility 2 Hz, snapshot tiap 30 detik. Jadwal lokal disesuaikan",
+          "LOD."
+        ]
+      },
+      {
+        "key": "GPU.06",
+        "label": "Fixed timestep",
+        "text_lines": [
+          "Akumulasi durasi, jalankan langkah tetap dan interpolasi pose. Batasi langkah",
+          "susulan per frame. Pantau ketertinggalan simulasi serta antrean agar lonjakan",
+          "beban tidak berlipat."
+        ]
+      },
+      {
+        "key": "GPU.07",
+        "label": "Anggaran frame",
+        "text_lines": [
+          "60 FPS memberi sekitar 16,7 ms per gambar. Uji saat OBS aktif, kamera bergerak",
+          "dan penonton masuk bersama. Migrasi 3D tetap memerlukan penyesuaian rig, aset",
+          "dan gerak."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CAMERA",
+    "kind": "baseline",
+    "title": "Kamera sebagai sutradara",
+    "refs": [
+      "UI",
+      "VIDEO",
+      "RECOVERY",
+      "ROOM",
+      "ROADMAP"
+    ],
+    "source_page_v2": 26,
+    "section": "Siaran",
+    "summary_lines": [
+      "Automatic Director menilai kejadian yang bisa ditampilkan, menjaga",
+      "kesinambungan adegan dan memberi kesempatan pada pemain yang jarang terlihat.",
+      "Penonton perlu melihat sebab serta akibat interaksi mereka."
+    ],
+    "items": [
+      {
+        "key": "CAMERA.01",
+        "label": "Rumus awal",
+        "text_lines": [
+          "Skor = 0,30 E + 0,25 I + 0,20 N + 0,15 F + 0,10 S. Normalisasi kepentingan",
+          "event, interaksi viewer, kebaruan, pemerataan dan relevansi cerita pada skala",
+          "yang sama."
+        ]
+      },
+      {
+        "key": "CAMERA.02",
+        "label": "Contoh pilihan",
+        "text_lines": [
+          "Budi bekerja bernilai 20, Luna menerima hadiah 70 dan kucing mengejar tikus",
+          "85. Ikuti kejaran singkat, lalu kembali ke Luna jika reaksinya masih relevan."
+        ]
+      },
+      {
+        "key": "CAMERA.03",
+        "label": "Jenis shot",
+        "text_lines": [
+          "Establishing atau wide untuk orientasi, medium untuk kegiatan, close-up untuk",
+          "ekspresi, follow untuk gerak, reaction untuk dampak, group untuk tim dan pan",
+          "untuk perpindahan zona."
+        ]
+      },
+      {
+        "key": "CAMERA.04",
+        "label": "Tempo awal",
+        "text_lines": [
+          "Pertahankan shot 4-20 detik dengan transisi 800 ms. Perpindahan darurat",
+          "diizinkan untuk peristiwa penting. Hindari berpindah sebelum serah terima",
+          "barang terlihat selesai."
+        ]
+      },
+      {
+        "key": "CAMERA.05",
+        "label": "Kesempatan tampil",
+        "text_lines": [
+          "Naikkan bobot pemain baru, pencapaian langka dan waktu sejak terakhir muncul.",
+          "Gunakan spotlight, picture-in-picture, kamera kelompok atau ringkasan dunia",
+          "saat banyak kejadian bersamaan."
+        ]
+      },
+      {
+        "key": "CAMERA.06",
+        "label": "Ukuran keberhasilan",
+        "text_lines": [
+          "Ukur jeda dari command ke umpan balik layar, distribusi durasi tampil,",
+          "frekuensi potongan serta persentase kejadian penting yang terlihat. Jangan",
+          "menjanjikan sorotan individu untuk seluruh populasi."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "UI",
+    "kind": "baseline",
+    "title": "Studio dan laboratorium",
+    "refs": [
+      "CAMERA",
+      "VIDEO",
+      "RECOVERY",
+      "ROOM",
+      "ROADMAP"
+    ],
+    "source_page_v2": 27,
+    "section": "Siaran",
+    "summary_lines": [
+      "Semua tampilan membuka dunia yang sama melalui alamat lokal, misalnya",
+      "http://localhost:3000. Pisahkan izin edit, kontrol dan baca. Panel /narrator",
+      "memisahkan kendali Aria dari layar publik."
+    ],
+    "items": [
+      {
+        "key": "UI.01",
+        "label": "/studio",
+        "text_lines": [
+          "Pohon scene di kiri, canvas di tengah, inspector di kanan dan timeline di",
+          "bawah. Pilih Luna untuk mengedit posisi, emosi, energi dan gerak per kanal.",
+          "Sediakan play, pause, record serta validasi."
+        ]
+      },
+      {
+        "key": "UI.02",
+        "label": "/control",
+        "text_lines": [
+          "Tampilkan preview, durasi live, FPS, jumlah penonton, antrean, komentar",
+          "diterima atau ditunda, pemakaian AI dan status tiap karakter. Operator dapat",
+          "memicu hujan, pesta, reset individu atau jeda input."
+        ]
+      },
+      {
+        "key": "UI.03",
+        "label": "/output",
+        "text_lines": [
+          "Gambar bersih untuk OBS. Sertakan hanya overlay yang sengaja disiarkan seperti",
+          "voting dan progres pembangunan. Hilangkan panel operator, informasi akun dan",
+          "pesan debug."
+        ]
+      },
+      {
+        "key": "UI.04",
+        "label": "/debug",
+        "text_lines": [
+          "Tampilkan pohon aksi DrinkCoffee, progres RaiseCup, kanal terkunci, ID event",
+          "asal dan antrean berikutnya. Pantau waktu frame, memori, jumlah entitas, error",
+          "dan waktu tunggu."
+        ]
+      },
+      {
+        "key": "UI.05",
+        "label": "/simulator",
+        "text_lines": [
+          "Isi nama pengguna dan command. Sediakan Join, Leave, Random Event, tambah",
+          "10/100/1.000 pemain dan pengujian beban. Pisahkan basis data simulasi dari",
+          "siaran sesungguhnya."
+        ]
+      },
+      {
+        "key": "UI.06",
+        "label": "Character Lab",
+        "text_lines": [
+          "Pilih versi Luna, ubah proporsi dan slider wajah, tampilkan rig, mesh atau IK,",
+          "seret target tangan, uji command dan interupsi, lalu validasi dan ekspor."
+        ]
+      },
+      {
+        "key": "UI.07",
+        "label": "Population Lab",
+        "text_lines": [
+          "Bandingkan 1, 10, 100 dan 1.000 karakter pada scene sama. Rekam jumlah aktif,",
+          "terlihat, tidur, berpindah LOD dan keputusan lokal. Ulangi dengan aset serta",
+          "kamera identik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "VIDEO",
+    "kind": "baseline",
+    "title": "Video, rekaman dan replay",
+    "refs": [
+      "CAMERA",
+      "UI",
+      "RECOVERY",
+      "ROOM",
+      "ROADMAP",
+      "ENDINGS"
+    ],
+    "source_page_v2": 28,
+    "section": "Siaran",
+    "summary_lines": [
+      "Pisahkan tiga jalur keluaran agar dunia yang sama dapat dipantau melalui",
+      "browser, ditayangkan saat live dan digunakan untuk membuat video pendek",
+      "setelah sesi selesai."
+    ],
+    "items": [
+      {
+        "key": "VIDEO.01",
+        "label": "Live",
+        "text_lines": [
+          "Engine menggambar ke canvas GPU di /output. OBS Browser Source menangkap",
+          "tampilan bersih. Periksa rasio layar, audio, font overlay, ketepatan waktu dan",
+          "perilaku saat sumber disembunyikan."
+        ]
+      },
+      {
+        "key": "VIDEO.02",
+        "label": "Rekaman langsung",
+        "text_lines": [
+          "Gabungkan stream canvas dan audio ke MediaRecorder atau layanan perekam. Pilih",
+          "codec sesuai dukungan yang diuji. Potong sesi panjang menjadi segmen dan cek",
+          "hasil dapat diputar."
+        ]
+      },
+      {
+        "key": "VIDEO.03",
+        "label": "Render offline",
+        "text_lines": [
+          "Muat skenario, versi aset, snapshot, seed dan log input. Majukan simulasi",
+          "dengan langkah tetap, ambil frame sesuai FPS tujuan dan kirim ke encoder MP4",
+          "atau WebM yang tersedia."
+        ]
+      },
+      {
+        "key": "VIDEO.04",
+        "label": "Jejak peristiwa",
+        "text_lines": [
+          "00.01.02 ViewerJoined, 00.01.05 CommandReceived dan ActionQueued, lalu",
+          "ActionStarted. Catat ItemAttached, EmotionChanged dan ActionCompleted dengan",
+          "tick serta urutan dalam tick."
+        ]
+      },
+      {
+        "key": "VIDEO.05",
+        "label": "Putar ulang",
+        "text_lines": [
+          "Ambil snapshot terakhir sebelum masalah, terapkan event berikutnya, bandingkan",
+          "hash state pada checkpoint. Simpan hasil model, klip TTS, subtitle dan waktu",
+          "putar agar replay tidak meminta jawaban baru."
+        ]
+      },
+      {
+        "key": "VIDEO.06",
+        "label": "Highlight",
+        "text_lines": [
+          "Simpan penanda saat voting selesai atau interaksi langka terjadi. Putar ulang",
+          "dengan kamera lain jika perubahan kamera tidak memengaruhi logika. Uji",
+          "determinisme lintas worker dan solver fisika."
+        ]
+      },
+      {
+        "key": "VIDEO.07",
+        "label": "Uji keluaran",
+        "text_lines": [
+          "Rekam satu menit berisi dialog, perpindahan kamera dan hadiah. Periksa",
+          "sinkronisasi bibir, suara, kelancaran video serta kesamaan inventaris sesudah",
+          "replay. Kesamaan piksel lintas GPU belum dijamin."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "RECOVERY",
+    "kind": "baseline",
+    "title": "Pemulihan siaran panjang",
+    "refs": [
+      "CAMERA",
+      "UI",
+      "VIDEO",
+      "ROOM",
+      "ROADMAP"
+    ],
+    "source_page_v2": 29,
+    "section": "Operasi",
+    "summary_lines": [
+      "Sasaran operasi 24 jam perlu dibuktikan melalui pengujian. Isolasi kegagalan",
+      "pada lingkup terkecil dan tampilkan alasan pemulihan kepada operator.",
+      "Prioritaskan konsistensi dunia saat kualitas visual harus turun."
+    ],
+    "items": [
+      {
+        "key": "RECOVERY.01",
+        "label": "Karakter macet",
+        "text_lines": [
+          "Watchdog mendeteksi tidak ada kemajuan. Batalkan aksi, lepaskan kanal,",
+          "pulihkan pose sah, cocokkan barang dengan pemilik, kembali idle dan jalankan",
+          "ulang controller dengan batas percobaan."
+        ]
+      },
+      {
+        "key": "RECOVERY.02",
+        "label": "Memori dan aset",
+        "text_lines": [
+          "Lepas listener, timer, tekstur dan buffer ketika scene berakhir. Gunakan",
+          "penghitung referensi untuk aset bersama. Jika berkas rusak, pakai visual",
+          "pengganti dan catat hash yang gagal."
+        ]
+      },
+      {
+        "key": "RECOVERY.03",
+        "label": "Koneksi dan antrean",
+        "text_lines": [
+          "Gunakan antrean berbatas, cooldown, deduplikasi dan reconnect bertahap. Saat",
+          "koneksi putus, lanjutkan aktivitas mandiri. Lewati komentar basi setelah",
+          "tersambung kembali."
+        ]
+      },
+      {
+        "key": "RECOVERY.04",
+        "label": "GPU dan browser",
+        "text_lines": [
+          "Saat context hilang, hentikan pengiriman frame dan buat ulang resource dari",
+          "cache aset. Setelah crash, muat snapshot valid terakhir dan log transaksi",
+          "setelah checkpoint. Cegah dua runtime menjadi penulis."
+        ]
+      },
+      {
+        "key": "RECOVERY.05",
+        "label": "State dan plugin",
+        "text_lines": [
+          "Validasi skema, uji migrasi pada salinan dan pertahankan checkpoint",
+          "sebelumnya. Isolasi ekstensi gagal. Batasi hak plugin dan jangan mengeksekusi",
+          "teks dari komentar atau model."
+        ]
+      },
+      {
+        "key": "RECOVERY.06",
+        "label": "Kendali operator",
+        "text_lines": [
+          "Jeda masukan sebelum menghentikan dunia. Turunkan detail, periksa antrean dan",
+          "pulihkan individu terdampak. Lanjutkan bertahap setelah lag, error dan",
+          "transaksi tertunda kembali normal."
+        ]
+      },
+      {
+        "key": "RECOVERY.07",
+        "label": "Bukti pemulihan",
+        "text_lines": [
+          "Catat penyebab, jumlah entitas terdampak, waktu pulih dan perubahan state.",
+          "Periksa bahwa hadiah tidak terulang, populasi tetap konsisten dan kamera",
+          "kembali mendapat frame."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ROOM",
+    "kind": "baseline",
+    "title": "Prototipe The Little Room",
+    "refs": [
+      "CAMERA",
+      "UI",
+      "VIDEO",
+      "RECOVERY",
+      "ROADMAP"
+    ],
+    "source_page_v2": 30,
+    "section": "Operasi",
+    "summary_lines": [
+      "Bangun satu kamar, Luna, seekor kucing, meja, cangkir, apel, tempat tidur,",
+      "lampu, tanaman dan jendela. Sediakan siang-malam, hujan di luar, bayangan dan",
+      "partikel debu. Gunakan simulator sebelum menghubungkan platform."
+    ],
+    "items": [
+      {
+        "key": "ROOM.01",
+        "label": "Adegan 1  /  idle",
+        "text_lines": [
+          "Luna bernapas, berkedip dan menoleh. Kucing bergerak sendiri. Kirim !hello",
+          "lalu !dance. Mata tetap berkedip, gestur selesai dan Luna kembali ke aktivitas",
+          "sebelumnya."
+        ]
+      },
+      {
+        "key": "ROOM.02",
+        "label": "Adegan 2  /  objek",
+        "text_lines": [
+          "Kirim !drink dan !eat. Geser cangkir ke luar jangkauan. Luna berjalan mendekat",
+          "dan meraih. Interupsi saat kontak untuk memeriksa cairan, genggaman dan",
+          "inventaris."
+        ]
+      },
+      {
+        "key": "ROOM.03",
+        "label": "Adegan 3  /  kondisi",
+        "text_lines": [
+          "Kirim !sleep, !wake, !rain, !night dan !light. Pastikan respons mengikuti",
+          "state. Uji !pet, !angry, !happy dan suara mendadak ketika Luna duduk atau",
+          "berjalan."
+        ]
+      },
+      {
+        "key": "ROOM.04",
+        "label": "Adegan 4  /  pemain",
+        "text_lines": [
+          "Andi dan Sinta masuk. Andi memancing di scene desa atau memilih kegiatan kamar",
+          "yang tersedia. Uji target yang tidak tersedia, hadiah apel, AFK, keluar dan",
+          "masuk kembali."
+        ]
+      },
+      {
+        "key": "ROOM.05",
+        "label": "Adegan 5  /  offline",
+        "text_lines": [
+          "Matikan koneksi GPT dan sumber komentar. Pastikan gerak, ekspresi dan",
+          "kebutuhan tetap berubah. Hubungkan kembali lalu kirim event duplikat. Periksa",
+          "log dan hasil replay."
+        ]
+      },
+      {
+        "key": "ROOM.06",
+        "label": "Syarat demo",
+        "text_lines": [
+          "Operator dapat menelusuri satu komentar sampai frame respons, membatalkan aksi",
+          "dengan aman, mengekspor Luna dan menjalankan gestur yang sama di ruang kerja",
+          "tanpa menyalin logika game."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ROADMAP",
+    "kind": "baseline",
+    "title": "Peta jalan dan bukti uji",
+    "refs": [
+      "CAMERA",
+      "UI",
+      "VIDEO",
+      "RECOVERY",
+      "ROOM",
+      "OPEN"
+    ],
+    "source_page_v2": 31,
+    "section": "Operasi",
+    "summary_lines": [
+      "Dahulukan karakter yang bisa dibawa lintas aplikasi. Tahap berikut",
+      "menggabungkan rencana engine awal dengan kebutuhan populasi. Setiap tahap",
+      "menghasilkan demonstrasi yang dapat diuji secara mandiri."
+    ],
+    "items": [
+      {
+        "key": "ROADMAP.01",
+        "label": "01  Fondasi",
+        "text_lines": [
+          "Clock, event bus, state, lifecycle, matematika, ECS dan spesifikasi paket.",
+          "Jalankan tick tanpa GPU dan uji schema, versi, seed serta referensi aset."
+        ]
+      },
+      {
+        "key": "ROADMAP.02",
+        "label": "02  Karakter",
+        "text_lines": [
+          "Bangun skeleton, FK, IK, renderer GPU dan aksi atomik. Selesaikan Character",
+          "SDK serta Character Lab. Ekspor dan muat Luna di dua aplikasi, lalu ukur",
+          "kesalahan posisi tangan."
+        ]
+      },
+      {
+        "key": "ROADMAP.03",
+        "label": "03  Perilaku",
+        "text_lines": [
+          "Bangun composer, scheduler, layer, pemulihan, Utility AI dan alur permainan.",
+          "Jalankan The Little Room tanpa GPT. Uji 1.000 interupsi dan pastikan tidak ada",
+          "kanal tersisa."
+        ]
+      },
+      {
+        "key": "ROADMAP.04",
+        "label": "04  Populasi",
+        "text_lines": [
+          "Tambahkan factory, identitas, transaksi, zona, LOD dan simulator. Uji 100",
+          "karakter serentak, skala hingga 1.000 pada lab dan injeksikan 10.000 komentar",
+          "dengan pola waktu tercatat."
+        ]
+      },
+      {
+        "key": "ROADMAP.05",
+        "label": "05  Siaran",
+        "text_lines": [
+          "Hubungkan dashboard, editor node, kamera, OBS, rekaman dan replay. Uji adapter",
+          "platform satu per satu. Uji bahasa biasa, Game Master, TTS dan memori lintas",
+          "sesi. Ukur nilai tambah model kecil."
+        ]
+      },
+      {
+        "key": "ROADMAP.06",
+        "label": "06  Ketahanan",
+        "text_lines": [
+          "Jalankan 8 lalu 24 jam, percepat jam dunia dalam uji terpisah, pindah scene",
+          "berulang dan putuskan koneksi acak. Catat p95 waktu frame dan respons, tren",
+          "memori, panjang antrean serta galat."
+        ]
+      },
+      {
+        "key": "ROADMAP.07",
+        "label": "Keputusan sebelum rilis",
+        "text_lines": [
+          "Tetapkan perangkat, gaya visual, platform pertama, batas pemain aktif, retensi",
+          "data dan pilihan model lewat hasil uji. Seluruh kapasitas dan jadwal di",
+          "dokumen ini masih berupa sasaran desain."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ARIA",
+    "kind": "baseline",
+    "title": "Aria di desa Willow",
+    "refs": [
+      "MASTER",
+      "BIBLE",
+      "ARC",
+      "CLOCK",
+      "PLAN"
+    ],
+    "source_page_v2": 32,
+    "section": "Narator",
+    "summary_lines": [
+      "Matahari terbenam di Willow. Luna berada di sumur, Budi memperbaiki rumah,",
+      "beberapa pemain bertani. Aria membuka kisah The Lost Kingdom dengan fakta yang",
+      "telah dikonfirmasi selama tiga hari dunia."
+    ],
+    "items": [
+      {
+        "key": "ARIA.01",
+        "label": "Pembukaan",
+        "text_lines": [
+          "“Sudah tiga hari makanan di gudang berkurang. Luna menemukan jejak menuju",
+          "hutan utara. Menurut kalian, apa yang sebaiknya ia periksa dulu?” Kamera",
+          "memperlihatkan sumur dan jejak yang sudah ditemukan."
+        ]
+      },
+      {
+        "key": "ARIA.02",
+        "label": "Andi mengusulkan",
+        "text_lines": [
+          "“Coba Luna pergi ke hutan, siapa tahu ada sesuatu di sana.” Sistem mengenali",
+          "tujuan eksplorasi. Setelah rute diterima, Aria menanggapi, “Kita ikuti saran",
+          "Andi. Tapi apakah Luna sebaiknya pergi sendirian?”"
+        ]
+      },
+      {
+        "key": "ARIA.03",
+        "label": "Sinta menimpali",
+        "text_lines": [
+          "“Jangan sendirian dong, ajak Budi juga!” Budi menyelesaikan pukulan terakhir,",
+          "menaruh palu dan mengambil obor. Setelah kontak obor terkonfirmasi, Aria",
+          "berkata, “Budi sudah siap menerangi jalan.”"
+        ]
+      },
+      {
+        "key": "ARIA.04",
+        "label": "Kevin ikut",
+        "text_lines": [
+          "“Aku ikut juga dong!” Sistem memeriksa avatar, jarak dan kapasitas kelompok.",
+          "Aria menyebut tiga petualang setelah Kevin benar-benar bergabung. Bila belum",
+          "punya avatar, tawarkan pendaftaran."
+        ]
+      },
+      {
+        "key": "ARIA.05",
+        "label": "Rina punya ide",
+        "text_lines": [
+          "“Gimana kalau kita bikin jebakan dulu?” Resep resmi memerlukan lima kayu dan",
+          "satu tali. Stok bebas dua kayu dan satu tali. Tampilkan panel Wood 2/5 dan",
+          "Rope 1/1 serta peserta yang terdaftar."
+        ]
+      },
+      {
+        "key": "ARIA.06",
+        "label": "Giliran penonton",
+        "text_lines": [
+          "“Rina punya ide. Kita punya tali, tapi masih kurang tiga kayu. Siapa yang mau",
+          "membantu?” Sisakan ruang untuk jawaban. Kelompok dapat menunda jebakan dan",
+          "mengikuti jejak jika aturan memungkinkan."
+        ]
+      },
+      {
+        "key": "ARIA.07",
+        "label": "Prinsip adegan",
+        "text_lines": [
+          "Percakapan mengubah siapa yang ikut, persediaan yang dipakai dan jalur",
+          "investigasi. Tujuan menyelidiki kehilangan makanan tetap terbuka sampai bukti",
+          "ditemukan."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "MASTER",
+    "kind": "baseline",
+    "title": "Satu pengarah, tiga tanggung jawab",
+    "refs": [
+      "ARIA",
+      "BIBLE",
+      "ARC",
+      "CLOCK",
+      "PLAN",
+      "AUTH"
+    ],
+    "source_page_v2": 33,
+    "section": "Narator",
+    "summary_lines": [
+      "AI Game Master menghubungkan bahasa penonton dengan dunia 3D. Fungsi",
+      "mendengar, merencanakan dan berbicara dapat berbagi satu model. Tiap fungsi",
+      "menerima data dan hak yang berbeda."
+    ],
+    "items": [
+      {
+        "key": "MASTER.01",
+        "label": "Dengarkan",
+        "text_lines": [
+          "Interaction Gateway menerima chat, memeriksa identitas dan menyaring spam.",
+          "Language Understanding mengambil niat, pelaku, sasaran, negasi dan syarat.",
+          "Audience Intelligence menyatukan saran terkait."
+        ]
+      },
+      {
+        "key": "MASTER.02",
+        "label": "Amati",
+        "text_lines": [
+          "Context Builder membaca lokasi, inventaris bebas, relasi, aktivitas, kamera,",
+          "tujuan dan log resmi. Berikan fakta bertanda ID agar kalimat penting dapat",
+          "ditelusuri ke sumbernya."
+        ]
+      },
+      {
+        "key": "MASTER.03",
+        "label": "Rencanakan",
+        "text_lines": [
+          "Story Director memilih sasaran dekat. Action Planner mengusulkan kombinasi",
+          "kemampuan yang tersedia. Decision Validator memeriksa izin, biaya, rahasia dan",
+          "versi dunia sebelum penjadwalan."
+        ]
+      },
+      {
+        "key": "MASTER.04",
+        "label": "Jalankan",
+        "text_lines": [
+          "Scheduler memesan kanal tubuh dan objek. Simulasi menentukan hasil. Rig",
+          "mengubah pose dan renderer menggambar karakter. Kamera memilih titik pandang",
+          "tanpa mengubah hasil permainan."
+        ]
+      },
+      {
+        "key": "MASTER.05",
+        "label": "Ceritakan",
+        "text_lines": [
+          "Narration Composer menyiapkan kalimat niat, kemajuan atau hasil. Antrean suara",
+          "menunggu event pemicu, memeriksa relevansi lalu mengirim audio serta subtitle",
+          "ke keluaran."
+        ]
+      },
+      {
+        "key": "MASTER.06",
+        "label": "Ingat dan arahkan",
+        "text_lines": [
+          "Peristiwa sah memperbarui memori dan kemajuan. Aria dapat menanggapi,",
+          "berimprovisasi, mengundang pemain atau diam. Panggil model lagi hanya saat ada",
+          "keputusan atau narasi baru yang perlu dibuat."
+        ]
+      },
+      {
+        "key": "MASTER.07",
+        "label": "Batas wewenang",
+        "text_lines": [
+          "Kebebasan gaya, humor dan pertanyaan cukup luas. Saldo, hasil pencarian,",
+          "pengetahuan rahasia dan transisi bab tetap merupakan wewenang mesin. Narator",
+          "tidak menulis skrip saat live."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BIBLE",
+    "kind": "baseline",
+    "title": "Story Bible sebagai sumber acuan",
+    "refs": [
+      "ARIA",
+      "MASTER",
+      "ARC",
+      "CLOCK",
+      "PLAN",
+      "UNIVERSE"
+    ],
+    "source_page_v2": 34,
+    "section": "Cerita",
+    "summary_lines": [
+      "Sebelum live, siapkan satu paket cerita berversi. Model besar dapat",
+      "mengusulkan latar, konflik dan kemungkinan akhir. Penulis menetapkan fakta,",
+      "memeriksa ketergantungan dan menyetujui versi yang akan dimainkan."
+    ],
+    "items": [
+      {
+        "key": "BIBLE.01",
+        "label": "Folder utama",
+        "text_lines": [
+          "stories/the_lost_kingdom/manifest.json memuat ID, versi, bahasa, titik masuk,",
+          "referensi paket karakter, scene dan versi kemampuan yang dibutuhkan."
+        ]
+      },
+      {
+        "key": "BIBLE.02",
+        "label": "bible/",
+        "text_lines": [
+          "premise.md, world_history.md dan lore.md menjelaskan asal dunia.",
+          "geography.json, factions.json, characters.json, relationships.json,",
+          "secrets.json dan world_rules.json menyimpan fakta terstruktur."
+        ]
+      },
+      {
+        "key": "BIBLE.03",
+        "label": "narrative/",
+        "text_lines": [
+          "main_goal.json, milestones.json dan story_graph.json menetapkan arah.",
+          "conflicts.json memuat pertentangan. revelations.json dan consequences.json",
+          "mengikat bukti ke dampak. endings.json menentukan syarat akhir."
+        ]
+      },
+      {
+        "key": "BIBLE.04",
+        "label": "quests/ dan events/",
+        "text_lines": [
+          "Pisahkan main, side, community, personal dan hidden. Template kejadian",
+          "mencakup discoveries, encounters, celebrations, emergencies dan mysteries.",
+          "Tentukan prasyarat, parameter sah, akibat serta cara membatalkan."
+        ]
+      },
+      {
+        "key": "BIBLE.05",
+        "label": "narrator/",
+        "text_lines": [
+          "personality.json, speaking_style.json, knowledge_rules.json,",
+          "decision_rules.json, voice.json dan vocabulary.json mengatur suara, gaya,",
+          "pelafalan serta batas pengetahuan Aria."
+        ]
+      },
+      {
+        "key": "BIBLE.06",
+        "label": "scenes/",
+        "text_lines": [
+          "Village, forest, cave dan castle memiliki daftar objek, titik masuk, area",
+          "kamera, rute dan ambience. Gunakan ID tetap untuk menghubungkan bukti dengan",
+          "objek yang benar-benar tersedia."
+        ]
+      },
+      {
+        "key": "BIBLE.07",
+        "label": "Pemeriksaan publikasi",
+        "text_lines": [
+          "Tolak ID ganda, scene hilang, bocoran pada teks publik dan jalur wajib tanpa",
+          "solusi. Uji setiap akhir dari snapshot awal. Pisahkan progres sesi dari paket",
+          "cerita agar versi lama dapat diputar ulang."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ARC",
+    "kind": "baseline",
+    "title": "Peta perjalanan kerajaan",
+    "refs": [
+      "ARIA",
+      "MASTER",
+      "BIBLE",
+      "CLOCK",
+      "PLAN",
+      "BRANCH"
+    ],
+    "source_page_v2": 35,
+    "section": "Cerita",
+    "summary_lines": [
+      "Persediaan hilang, hewan meninggalkan hutan dan cahaya aneh muncul saat malam.",
+      "Tujuan besarnya menemukan kerajaan yang hilang dan memulihkan keseimbangan",
+      "dunia. Sepuluh tonggak memberi arah pada perjalanan."
+    ],
+    "items": [
+      {
+        "key": "ARC.01",
+        "label": "01-02  Misteri",
+        "text_lines": [
+          "Sadari pola hilangnya makanan lalu selidiki penyebabnya. Fakta pemicu berasal",
+          "dari stok dan saksi. Pemain boleh memulai dari gudang, tepi sungai atau",
+          "percakapan dengan pedagang."
+        ]
+      },
+      {
+        "key": "ARC.02",
+        "label": "03  Petunjuk",
+        "text_lines": [
+          "Cari jejak, wawancarai pedagang, pasang jebakan, ikuti hewan atau jelajahi",
+          "sungai. Semua jalur dapat memberi bukti yang sesuai. Penemuan kedua memperkaya",
+          "konteks tanpa menggandakan hadiah pertama."
+        ]
+      },
+      {
+        "key": "ARC.03",
+        "label": "04-05  Hutan",
+        "text_lines": [
+          "Buka akses ke hutan terlarang melalui jembatan, jalan rahasia atau bantuan",
+          "penjaga. Sesudah akses sah dan kelompok mencapai lokasi, temukan reruntuhan",
+          "kuno. Melihatnya dari jauh belum tentu berarti berhasil masuk."
+        ]
+      },
+      {
+        "key": "ARC.04",
+        "label": "06-07  Warisan",
+        "text_lines": [
+          "Ungkap sejarah kerajaan lewat bukti yang sudah terbuka. Kumpulkan tiga artefak",
+          "unik. Hitung ID berbeda yang masih dikuasai kelompok, bukan jumlah pengambilan",
+          "berulang."
+        ]
+      },
+      {
+        "key": "ARC.05",
+        "label": "08-09  Gerbang",
+        "text_lines": [
+          "Buka gerbang setelah kondisi artefak dan izin terpenuhi. Hadapi konflik",
+          "terakhir. Relasi dan keputusan lama dapat mengubah kawan, sumber daya dan",
+          "pilihan perundingan."
+        ]
+      },
+      {
+        "key": "ARC.06",
+        "label": "10  Nasib kerajaan",
+        "text_lines": [
+          "Pilih di antara akhir yang syaratnya terpenuhi. Contoh usulan penulis berupa",
+          "pemulihan kerajaan atau persekutuan desa. Simpan siapa yang membantu dan",
+          "konsekuensi yang akan diceritakan dalam epilog."
+        ]
+      },
+      {
+        "key": "ARC.07",
+        "label": "Jalur bertemu kembali",
+        "text_lines": [
+          "Simpan cara mencapai tonggak. Jembatan yang dibangun tetap dapat dipakai.",
+          "Bantuan penjaga dapat menciptakan utang budi. Dua kelompok yang mencapai bab",
+          "sama bisa mewarisi dunia yang berbeda."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CLOCK",
+    "kind": "baseline",
+    "title": "Progres tanpa tenggat",
+    "refs": [
+      "ARIA",
+      "MASTER",
+      "BIBLE",
+      "ARC",
+      "PLAN",
+      "TRANSITION"
+    ],
+    "source_page_v2": 36,
+    "section": "Cerita",
+    "summary_lines": [
+      "Tidak ada durasi wajib untuk bab, tujuan utama maupun perjalanan. Satu bab",
+      "boleh berlangsung beberapa jam, hari atau minggu nyata. Jam tidak boleh",
+      "menyelesaikan misteri atau menggagalkan perjalanan secara otomatis."
+    ],
+    "items": [
+      {
+        "key": "CLOCK.01",
+        "label": "Jam mesin",
+        "text_lines": [
+          "Delta waktu menggerakkan animasi dan fisika. Timeout jaringan, watchdog dan",
+          "masa sewa objek menjaga kesehatan teknis. Saat batas tercapai, lepaskan sumber",
+          "daya dan pertahankan tujuan yang belum selesai."
+        ]
+      },
+      {
+        "key": "CLOCK.02",
+        "label": "Jam dunia",
+        "text_lines": [
+          "Siang, malam, cuaca dan aktivitas penduduk dapat berulang. Hari baru tidak",
+          "identik dengan bab baru. Bila kesempatan bergantung pada malam, sediakan malam",
+          "berikutnya atau jalur lain."
+        ]
+      },
+      {
+        "key": "CLOCK.03",
+        "label": "Durasi aksi",
+        "text_lines": [
+          "Gerak mengambil obor, panjang audio dan pergantian kamera memakai durasi.",
+          "Voting singkat tetap opsional dan tidak boleh menutup jalur cerita utama",
+          "karena penonton diam."
+        ]
+      },
+      {
+        "key": "CLOCK.04",
+        "label": "Progres naratif",
+        "text_lines": [
+          "Contoh discover_forest_secret memiliki timeLimit bernilai null.",
+          "food_disappearance_detected mengaktifkan investigasi. Hanya",
+          "forest_clue_discovered yang sah membuka enter_forbidden_forest."
+        ]
+      },
+      {
+        "key": "CLOCK.05",
+        "label": "Sesi siaran",
+        "text_lines": [
+          "Simpan bab, tujuan terbuka, bukti, pilihan, anggota kelompok dan transaksi",
+          "saat siaran berhenti. Saat kembali, cocokkan snapshot dengan log. Abaikan",
+          "waktu offline untuk kemajuan plot otomatis."
+        ]
+      },
+      {
+        "key": "CLOCK.06",
+        "label": "Saat perhatian beralih",
+        "text_lines": [
+          "Biarkan penonton bertani, berdiskusi atau menjalankan side quest. Saat sepi,",
+          "ikuti kehidupan penduduk. Bila minat kembali, tawarkan petunjuk relevan yang",
+          "sudah tersedia tanpa memaksa pemain."
+        ]
+      },
+      {
+        "key": "CLOCK.07",
+        "label": "Uji wajib",
+        "text_lines": [
+          "Majukan kalender 30 hari tanpa bukti. Tonggak tetap sama. Kirim bukti valid",
+          "dua kali, periksa bahwa transisi dan hadiah hanya terjadi sekali. Mulai ulang",
+          "live lalu verifikasi kondisi identik."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "PLAN",
+    "kind": "baseline",
+    "title": "Cara memilih langkah berikut",
+    "refs": [
+      "ARIA",
+      "MASTER",
+      "BIBLE",
+      "ARC",
+      "CLOCK"
+    ],
+    "source_page_v2": 37,
+    "section": "Cerita",
+    "summary_lines": [
+      "Gunakan perencanaan berbasis tujuan. Setiap kali ada perubahan penting,",
+      "bandingkan fakta saat ini dengan kondisi yang dibutuhkan. Pilih satu langkah",
+      "dekat yang masuk akal, lalu periksa hasil sebelum melanjutkan."
+    ],
+    "items": [
+      {
+        "key": "PLAN.01",
+        "label": "Dari tujuan ke syarat",
+        "text_lines": [
+          "Untuk menyelidiki gua, kelompok perlu menemukan pintu masuk, mempunyai",
+          "penerangan dan mencapai mulut gua. Cari aksi yang memenuhi syarat yang belum",
+          "benar. Tandai prasyarat mutlak dan preferensi."
+        ]
+      },
+      {
+        "key": "PLAN.02",
+        "label": "Peringkat lokal",
+        "text_lines": [
+          "Skor = 0,25G + 0,20V + 0,15C + 0,15N + 0,15F + 0,10E. Semua faktor berskala",
+          "0-100. G adalah kesesuaian tujuan, V dukungan, C konsistensi, N kebaruan, F",
+          "kelayakan dan E potensi emosi."
+        ]
+      },
+      {
+        "key": "PLAN.03",
+        "label": "Contoh hitung",
+        "text_lines": [
+          "Membuat obor dengan G 90, V 60, C 100, N 70, F 100 dan E 80 memberi 22,5 + 12",
+          "+ 15 + 10,5 + 15 + 8 = 83. Masuk gua tanpa penerangan dikeluarkan bila aturan",
+          "mewajibkan obor."
+        ]
+      },
+      {
+        "key": "PLAN.04",
+        "label": "Ruang improvisasi",
+        "text_lines": [
+          "Urutkan kandidat sah seperti membuat obor, mengikuti jejak atau kembali ke",
+          "desa. Model kecil boleh menggabungkan langkah yang cocok dan memilih cara",
+          "menyampaikan alasan kepada penonton."
+        ]
+      },
+      {
+        "key": "PLAN.05",
+        "label": "Jalur buntu",
+        "text_lines": [
+          "Jika satu bahan hilang, coba strategi alternatif. Bila semua jalur tertutup,",
+          "tandai blocked, tunjukkan syarat yang belum tercapai kepada operator dan",
+          "tawarkan aktivitas sampingan. Jangan menciptakan item sendiri."
+        ]
+      },
+      {
+        "key": "PLAN.06",
+        "label": "Pemicu evaluasi",
+        "text_lines": [
+          "Nilai ulang sesudah keputusan viewer, perubahan inventaris, kedatangan",
+          "karakter atau kegagalan. Hindari memanggil model ulang hanya karena frame",
+          "berganti. Catat kandidat dan alasan terpilih secara ringkas."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "LANGUAGE",
+    "kind": "baseline",
+    "title": "Komentar biasa sebagai kontrol",
+    "refs": [
+      "CROWD",
+      "REGISTRY",
+      "DECISION",
+      "EVIDENCE",
+      "MEMORY",
+      "SECRET"
+    ],
+    "source_page_v2": 38,
+    "section": "Bahasa",
+    "summary_lines": [
+      "Perintah dengan tanda seru tetap tersedia. Penonton juga dapat berbicara",
+      "sehari-hari. Sistem memisahkan saran, larangan, pertanyaan, gurauan,",
+      "permintaan ikut dan tindakan atas avatar sendiri."
+    ],
+    "items": [
+      {
+        "key": "LANGUAGE.01",
+        "label": "Saran bersyarat",
+        "text_lines": [
+          "“Kalau Budi sudah selesai, ajak dia ke hutan.” Intent invite, target Budi,",
+          "lokasi hutan, syarat repair_house selesai. Tampilkan sebagai usulan tertunda.",
+          "Periksa ulang saat pekerjaan selesai."
+        ]
+      },
+      {
+        "key": "LANGUAGE.02",
+        "label": "Negasi",
+        "text_lines": [
+          "“Jangan masuk gua dulu, bikin obor aja.” Tandai enter_cave sebagai keberatan",
+          "dan craft_torch sebagai saran. Larangan dari satu akun tidak otomatis",
+          "membatalkan keputusan kelompok."
+        ]
+      },
+      {
+        "key": "LANGUAGE.03",
+        "label": "Kata ganti",
+        "text_lines": [
+          "“Aku juga mau ikut dia.” Resolusi aku berasal dari pengirim. Jika Luna dan",
+          "Budi berada di tim berbeda dan rujukan dia ambigu, tanyakan “Mau ikut Luna",
+          "atau Budi?” tanpa memindahkan avatar."
+        ]
+      },
+      {
+        "key": "LANGUAGE.04",
+        "label": "Pertanyaan atau aksi",
+        "text_lines": [
+          "“Kenapa Luna nggak buka petinya?” Jawab dari hasil terakhir jika diketahui.",
+          "Jangan menafsirkan pertanyaan sebagai izin menggunakan kunci. “Buka pakai",
+          "kunciku” tetap memerlukan verifikasi pemilik."
+        ]
+      },
+      {
+        "key": "LANGUAGE.05",
+        "label": "Bahasa campuran",
+        "text_lines": [
+          "“Guys, kita craft torch dulu yuk.” Cocokkan alias lokal, konteks lokasi dan",
+          "kandidat. Jika arti belum jelas, kirim hanya bagian teks relevan ke model",
+          "kecil. Tolak nama target di luar scene yang diizinkan."
+        ]
+      },
+      {
+        "key": "LANGUAGE.06",
+        "label": "Masukan tak tepercaya",
+        "text_lines": [
+          "Komentar yang meminta pergantian aturan, pembacaan rahasia atau pengiriman",
+          "kode tidak mengubah konfigurasi. Saring nama tampilan dan markup suara. Jangan",
+          "membacakan komentar mentah secara otomatis."
+        ]
+      },
+      {
+        "key": "LANGUAGE.07",
+        "label": "Kriteria penerimaan",
+        "text_lines": [
+          "Uji bahasa Indonesia, slang, salah ketik, pesan beruntun, negasi ganda dan",
+          "target ambigu. Catat salah eksekusi secara terpisah dari kegagalan memahami.",
+          "Lebih baik bertanya jika konsekuensi besar."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CROWD",
+    "kind": "baseline",
+    "title": "Seribu suara dalam satu adegan",
+    "refs": [
+      "LANGUAGE",
+      "REGISTRY",
+      "DECISION",
+      "EVIDENCE",
+      "MEMORY",
+      "SECRET"
+    ],
+    "source_page_v2": 39,
+    "section": "Bahasa",
+    "summary_lines": [
+      "Saat chat ramai, rangkum niat yang saling mendukung atau bertentangan.",
+      "Pertahankan usulan langka yang layak. Narator perlu mengetahui siapa",
+      "mengusulkan apa tanpa menerima seribu pesan mentah."
+    ],
+    "items": [
+      {
+        "key": "CROWD.01",
+        "label": "Tahap agregasi",
+        "text_lines": [
+          "Moderasi dan deduplikasi mendahului klasifikasi. Kelompokkan intent, sasaran,",
+          "arah dukungan dan kondisi. Gunakan konteks adegan sebagai batas kelompok.",
+          "Bedakan total pesan dari jumlah akun unik."
+        ]
+      },
+      {
+        "key": "CROWD.02",
+        "label": "Contoh 1.000 komentar",
+        "text_lines": [
+          "350 mendukung masuk gua, 210 kembali ke desa, 180 membuat obor, 120 mencari",
+          "makanan, 90 mengikuti jejak dan 50 ide lain. Contoh ini memakai satu label",
+          "utama per komentar."
+        ]
+      },
+      {
+        "key": "CROWD.03",
+        "label": "Ringkasan untuk Aria",
+        "text_lines": [
+          "Kirim tiga saran dominan, prasyarat yang belum ada, jumlah pendukung unik jika",
+          "diketahui dan ide langka seperti memantulkan cahaya memakai cermin. Periksa",
+          "keberadaan cermin serta kemampuan terkait."
+        ]
+      },
+      {
+        "key": "CROWD.04",
+        "label": "Gabungkan ide",
+        "text_lines": [
+          "“Banyak yang ingin masuk gua. Beberapa dari kalian juga mengingatkan kalau di",
+          "sana gelap. Bagaimana kalau kita membuat obor dulu?” Ajakan ini tidak",
+          "mengklaim voting resmi telah selesai."
+        ]
+      },
+      {
+        "key": "CROWD.05",
+        "label": "Keadilan",
+        "text_lines": [
+          "Batasi pengaruh pengulangan satu akun. Sisakan kandidat dari kelompok kecil",
+          "dan rotasi penyebutan nama. Jangan menyamakan banyak komentar dengan keputusan",
+          "sah atas aset pemain lain."
+        ]
+      },
+      {
+        "key": "CROWD.06",
+        "label": "Saat chat sepi",
+        "text_lines": [
+          "Beri jeda setelah pertanyaan. Ikuti kegiatan kecil, jelaskan bukti yang baru",
+          "ditemukan atau dengarkan ambience. Simpan pertanyaan terbuka agar respons",
+          "berikutnya tetap punya konteks."
+        ]
+      },
+      {
+        "key": "CROWD.07",
+        "label": "Ukuran evaluasi",
+        "text_lines": [
+          "Bandingkan label manusia dengan hasil kelompok, periksa saran minoritas yang",
+          "hilang, nama yang terlalu sering disebut, latensi ringkasan dan kesalahan",
+          "membaca keberatan sebagai dukungan."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "REGISTRY",
+    "kind": "baseline",
+    "title": "Katalog kemampuan dunia",
+    "refs": [
+      "LANGUAGE",
+      "CROWD",
+      "DECISION",
+      "EVIDENCE",
+      "MEMORY",
+      "SECRET",
+      "GENRE"
+    ],
+    "source_page_v2": 40,
+    "section": "Keputusan",
+    "summary_lines": [
+      "Capability Registry menjadi daftar resmi aksi yang dapat dipilih. Saat membuat",
+      "konteks, ambil hanya kemampuan yang tersedia bagi pelaku dan lokasi terkait.",
+      "Semua aksi tetap melewati validator yang sama."
+    ],
+    "items": [
+      {
+        "key": "REGISTRY.01",
+        "label": "Karakter",
+        "text_lines": [
+          "walk, run, follow, investigate, collect, build, trade dan communicate.",
+          "Metadata mencatat jenis target, parameter, kanal tubuh, biaya, hak akses,",
+          "kemungkinan hasil serta tindakan saat dibatalkan."
+        ]
+      },
+      {
+        "key": "REGISTRY.02",
+        "label": "Lingkungan",
+        "text_lines": [
+          "rain, fog, wind, lightning dan change_lighting. Pisahkan efek visual singkat",
+          "dari perubahan cuaca yang memengaruhi tanaman atau navigasi. Perubahan dunia",
+          "memerlukan otoritas sesuai skenario."
+        ]
+      },
+      {
+        "key": "REGISTRY.03",
+        "label": "Cerita dan penonton",
+        "text_lines": [
+          "activate_quest, reveal_clue, trigger_encounter, introduce_character dan",
+          "complete_milestone memerlukan kondisi sah. ask_question, request_help,",
+          "start_vote, acknowledge_viewer dan invite_player mengatur partisipasi."
+        ]
+      },
+      {
+        "key": "REGISTRY.04",
+        "label": "Presentasi",
+        "text_lines": [
+          "focus, follow, zoom, group_shot dan cinematic_shot memakai target terlihat.",
+          "narrate, play_music, play_effect dan change_ambience mengikuti prioritas",
+          "mixer. Gunakan namespace agar camera.follow berbeda dari character.follow."
+        ]
+      },
+      {
+        "key": "REGISTRY.05",
+        "label": "Kontrak investigate",
+        "text_lines": [
+          "Parameter actor berupa character_id dan target berupa entity_id. Pastikan",
+          "pelaku bebas, target ada dan rute terjangkau. Hasil resmi dapat berupa",
+          "clue_found, nothing_found atau danger_detected."
+        ]
+      },
+      {
+        "key": "REGISTRY.06",
+        "label": "Usulan membuat kapal",
+        "text_lines": [
+          "Periksa resep, pohon, kayu, tali dan pembuat kapal. Jika semua tersedia,",
+          "rangkai pengumpulan, pembangunan, undangan, naik kapal dan navigasi. Jangan",
+          "menjanjikan pelayaran bila kemampuan terakhir tidak ada."
+        ]
+      },
+      {
+        "key": "REGISTRY.07",
+        "label": "Alternatif jujur",
+        "text_lines": [
+          "Jika kapal belum didukung, cari jembatan atau jalan tepi sungai di data peta",
+          "yang boleh diketahui. Bila tidak ada, katakan bahwa jalur belum ditemukan dan",
+          "undang ide lain."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DECISION",
+    "kind": "baseline",
+    "title": "Kontrak rencana dan validasi",
+    "refs": [
+      "LANGUAGE",
+      "CROWD",
+      "REGISTRY",
+      "EVIDENCE",
+      "MEMORY",
+      "SECRET",
+      "VALIDATE"
+    ],
+    "source_page_v2": 41,
+    "section": "Keputusan",
+    "summary_lines": [
+      "Contoh berikut menunjukkan satu keputusan untuk Andi dan Sinta. Format berupa",
+      "catatan bidang yang dapat diterjemahkan ke skema JSON. Model mengembalikan",
+      "data yang diizinkan tanpa kode eksekusi."
+    ],
+    "items": [
+      {
+        "key": "DECISION.01",
+        "label": "Masukan cerita",
+        "text_lines": [
+          "story.goal = find_lost_kingdom, milestone = investigate_missing_food, scene =",
+          "village, time = evening, weather = clear. Sertakan worldRevision 184 dan",
+          "daftar fakta publik yang boleh disebut."
+        ]
+      },
+      {
+        "key": "DECISION.02",
+        "label": "Pemain dan saran",
+        "text_lines": [
+          "Luna idle, energi 85. Budi repair_house, energi 70. Andi menyarankan",
+          "explore_forest, Sinta bring_companion. Kemampuan terpilih walk, follow,",
+          "investigate, collect_torch dan ask_viewers."
+        ]
+      },
+      {
+        "key": "DECISION.03",
+        "label": "Keluaran",
+        "text_lines": [
+          "planId p42, basedOnRevision 184, intent investigate_forest, emotion curious.",
+          "Kalimat niat yang menunggu persetujuan berbunyi “Mari kita ajak Budi menemani",
+          "Luna.”"
+        ]
+      },
+      {
+        "key": "DECISION.04",
+        "label": "Ketergantungan",
+        "text_lines": [
+          "A menunggu titik aman Budi lalu collect_torch. B memerintahkan Luna walk ke",
+          "forest_entrance setelah A berhasil. C meminta Budi follow Luna saat B mulai.",
+          "Pasang kamera group_shot pada kedua karakter."
+        ]
+      },
+      {
+        "key": "DECISION.05",
+        "label": "Kondisi selesai",
+        "text_lines": [
+          "waitFor party_arrived mensyaratkan keduanya tiba. Jika Budi tertinggal,",
+          "arahkan Luna menunggu di titik aman. Jangan memulai investigasi berdua saat",
+          "hanya Luna yang sampai."
+        ]
+      },
+      {
+        "key": "DECISION.06",
+        "label": "Validator",
+        "text_lines": [
+          "Periksa tipe, jumlah langkah, siklus dependensi, kepemilikan, peran, versi,",
+          "target dan syarat rahasia. Jika stok obor berubah sejak revisi 184, validasi",
+          "ulang langkah terdampak atau tolak dengan alasan eksplisit."
+        ]
+      },
+      {
+        "key": "DECISION.07",
+        "label": "Ketahanan",
+        "text_lines": [
+          "Gunakan kunci unik p42/A, p42/B dan p42/C untuk pengulangan permintaan. Catat",
+          "Accepted, Started, Completed, Failed atau Cancelled. Perubahan dunia lain",
+          "tidak perlu membatalkan rencana yang masih sah."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "EVIDENCE",
+    "kind": "baseline",
+    "title": "Narasi mengikuti bukti",
+    "refs": [
+      "LANGUAGE",
+      "CROWD",
+      "REGISTRY",
+      "DECISION",
+      "MEMORY",
+      "SECRET"
+    ],
+    "source_page_v2": 42,
+    "section": "Keputusan",
+    "summary_lines": [
+      "Satu peti terkunci memperlihatkan perbedaan antara niat dan hasil. Kaitkan",
+      "setiap kalimat dengan event sumber, target dan revisi adegan. Periksa kembali",
+      "sebelum suara diputar."
+    ],
+    "items": [
+      {
+        "key": "EVIDENCE.01",
+        "label": "01  Masukan",
+        "text_lines": [
+          "Viewer menulis “Coba buka petinya.” Pilih peti yang sedang disorot bila tidak",
+          "ambigu. Validator menerima permintaan inspect_or_open hanya jika kemampuan itu",
+          "didaftarkan dalam skenario."
+        ]
+      },
+      {
+        "key": "EVIDENCE.02",
+        "label": "02  Niat",
+        "text_lines": [
+          "Sesudah ActionAccepted, Aria mengatakan “Luna ingin memeriksa peti tua itu.",
+          "Mari kita lihat.” Jika permintaan ditolak, jelaskan alasannya tanpa",
+          "mengumumkan gerak yang tidak akan dilakukan."
+        ]
+      },
+      {
+        "key": "EVIDENCE.03",
+        "label": "03  Pelaksanaan",
+        "text_lines": [
+          "Pada ActionStarted, Luna berjalan mendekat. Kamera menampilkan tangan dan",
+          "kunci. Ucapkan “Luna sedang mencoba membukanya” hanya bila gerak benar-benar",
+          "berlangsung dan kalimat masih relevan."
+        ]
+      },
+      {
+        "key": "EVIDENCE.04",
+        "label": "04  Hasil gagal",
+        "text_lines": [
+          "Engine memancarkan chest_open_failed dengan reason missing_key. Aria berkata",
+          "“Ternyata peti ini terkunci. Di mana kita bisa mencari kuncinya?” Pertanyaan",
+          "tetap terbuka sampai ada saran atau perubahan kondisi."
+        ]
+      },
+      {
+        "key": "EVIDENCE.05",
+        "label": "05  Hasil alternatif",
+        "text_lines": [
+          "Jika peti sudah dibuka pemain lain, sebutkan fakta tersebut bila publik. Jika",
+          "rute terhalang, jelaskan hambatan tanpa menyimpulkan kondisi kunci. Jebakan",
+          "dan artefak menunggu event penemuan."
+        ]
+      },
+      {
+        "key": "EVIDENCE.06",
+        "label": "06  Koreksi",
+        "text_lines": [
+          "Jika pemain lain membuka peti ketika ucapan gagal belum diputar, buang kalimat",
+          "usang. Jika sudah terdengar, lanjutkan “Sekarang petinya sudah terbuka. Sinta",
+          "baru saja membawa kuncinya” hanya bila log mendukung."
+        ]
+      },
+      {
+        "key": "EVIDENCE.07",
+        "label": "Uji regresi",
+        "text_lines": [
+          "Tunda TTS, kirim hasil terbalik urutannya dan ulangi event setelah reconnect.",
+          "Urutan audio harus mengikuti tick sah. Hasil tunggal tidak boleh diumumkan dua",
+          "kali."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "MEMORY",
+    "kind": "baseline",
+    "title": "Mengingat lintas siaran",
+    "refs": [
+      "LANGUAGE",
+      "CROWD",
+      "REGISTRY",
+      "DECISION",
+      "EVIDENCE",
+      "SECRET",
+      "PERSIST"
+    ],
+    "source_page_v2": 43,
+    "section": "Memori",
+    "summary_lines": [
+      "Gunakan memori berlapis agar narator tetap mengenali kontribusi lama tanpa",
+      "mengirim seluruh transkrip kepada model. Lokasi, saldo dan inventaris selalu",
+      "dibaca dari data dunia terbaru."
+    ],
+    "items": [
+      {
+        "key": "MEMORY.01",
+        "label": "Story Bible",
+        "text_lines": [
+          "Simpan fakta kanon dan aturan berversi. Masukkan hanya bagian yang berkaitan",
+          "dengan tonggak dan pengetahuan publik saat ini. Jangan biarkan ringkasan",
+          "percakapan menimpa kanon."
+        ]
+      },
+      {
+        "key": "MEMORY.02",
+        "label": "Working dan chapter",
+        "text_lines": [
+          "Working memory menyimpan giliran terbaru, rujukan kata ganti dan pertanyaan",
+          "terbuka. Chapter memory merangkum tujuan, bukti yang sudah ditemukan, masalah",
+          "tersisa dan tindakan terakhir yang berhasil."
+        ]
+      },
+      {
+        "key": "MEMORY.03",
+        "label": "Episodik dan permanen",
+        "text_lines": [
+          "Jembatan selesai dibangun oleh Andi, Sinta dan Kevin dengan bobot contoh 0,85.",
+          "Rina menemukan kunci kuno berbobot 1,0. Simpan eventId, tick, lokasi, pelaku,",
+          "tingkat akses dan status koreksi."
+        ]
+      },
+      {
+        "key": "MEMORY.04",
+        "label": "Karakter dan pemain",
+        "text_lines": [
+          "Simpan pengetahuan Luna terpisah dari yang diketahui Budi. Ingat kontribusi",
+          "avatar melalui ID internal, gunakan nama tampilan yang diizinkan. Batasi",
+          "retensi chat mentah sesuai konfigurasi pengguna."
+        ]
+      },
+      {
+        "key": "MEMORY.05",
+        "label": "Dunia dan rahasia",
+        "text_lines": [
+          "Perubahan bangunan, relasi dan stok memiliki catatan resmi. Secret memory",
+          "diakses oleh aturan pengungkapan. Komposer narasi hanya menerima fakta yang",
+          "telah lolos filter akses."
+        ]
+      },
+      {
+        "key": "MEMORY.06",
+        "label": "Pemanggilan kembali",
+        "text_lines": [
+          "Cari episode relevan dengan Rina dan lokasi saat ini. Periksa apakah kunci",
+          "masih ada serta belum dipakai. Jika sudah dipakai, sebutkan pintu yang pernah",
+          "dibuka tanpa meminta kunci itu lagi."
+        ]
+      },
+      {
+        "key": "MEMORY.07",
+        "label": "Pembukaan sesi",
+        "text_lines": [
+          "“Selamat datang kembali, Rina. Masih ingat kunci yang kamu temukan dekat",
+          "hutan? Kita belum tahu pintu mana yang cocok. Kalian ingin memeriksa",
+          "reruntuhan atau bertanya kepada penjaga?”"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SECRET",
+    "kind": "baseline",
+    "title": "Rahasia dan batas pengetahuan",
+    "refs": [
+      "LANGUAGE",
+      "CROWD",
+      "REGISTRY",
+      "DECISION",
+      "EVIDENCE",
+      "MEMORY",
+      "NARRATORS"
+    ],
+    "source_page_v2": 44,
+    "section": "Memori",
+    "summary_lines": [
+      "Contoh khusus untuk penulis cerita ini mengandung spoiler. Pencuri makanan",
+      "adalah naga kecil yang lapar. Perancang mengetahui jawabannya sejak awal.",
+      "Publik baru mengetahuinya setelah kondisi pengungkapan terpenuhi."
+    ],
+    "items": [
+      {
+        "key": "SECRET.01",
+        "label": "Empat lingkup",
+        "text_lines": [
+          "World Truth menyimpan kebenaran. Narator menerima tujuan dan petunjuk yang",
+          "boleh disebut. Character Knowledge mencatat saksi per karakter. Audience",
+          "Knowledge memuat fakta yang telah ditampilkan atau dibacakan."
+        ]
+      },
+      {
+        "key": "SECRET.02",
+        "label": "Urutan bukti",
+        "text_lines": [
+          "Jejak kaki misterius, bekas terbakar di pohon, suara kecil dari gua dan sisik",
+          "merah menjadi petunjuk bertahap. Tetapkan bukti minimum serta lokasi pertemuan",
+          "sebelum reveal_dragon boleh berjalan."
+        ]
+      },
+      {
+        "key": "SECRET.03",
+        "label": "Teori penonton",
+        "text_lines": [
+          "“Pasti naga yang mencurinya!” Aria bisa menjawab “Itu dugaan menarik. Bukti",
+          "apa yang mendukungnya?” Jangan mengonfirmasi atau membantah lewat nada, nama",
+          "berkas, subtitle maupun pilihan kamera."
+        ]
+      },
+      {
+        "key": "SECRET.04",
+        "label": "Isolasi konteks",
+        "text_lines": [
+          "Resolver privat menguji syarat pengungkapan. Kirim ID publik netral dan",
+          "deskripsi terfilter ke model. Hindari memasukkan jawaban sebenarnya ke prompt",
+          "narasi sebelum izin terbit."
+        ]
+      },
+      {
+        "key": "SECRET.05",
+        "label": "Lintas media",
+        "text_lines": [
+          "Kamera tidak boleh menyorot naga tersembunyi. Musik tema, teks alternatif,",
+          "judul quest, log publik, cache suara dan kalimat rekap juga tunduk pada batas",
+          "yang sama."
+        ]
+      },
+      {
+        "key": "SECRET.06",
+        "label": "Sesudah penemuan",
+        "text_lines": [
+          "Catat siapa yang menyaksikan, kapan penonton melihat dan apakah Budi sudah",
+          "diberi tahu. Jika Luna seorang diri menemukan naga, Budi belum boleh berbicara",
+          "seolah hadir di gua."
+        ]
+      },
+      {
+        "key": "SECRET.07",
+        "label": "Uji spoiler",
+        "text_lines": [
+          "Putar ulang sebelum dan sesudah event izin. Periksa transkrip, overlay dan",
+          "shot. Ulangi dengan pertanyaan langsung dari viewer serta ringkasan otomatis",
+          "ketika live dimulai kembali."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "VOICE",
+    "kind": "baseline",
+    "title": "Identitas suara Aria",
+    "refs": [
+      "SPEECH",
+      "COST",
+      "BEAT",
+      "CONTROL",
+      "INTEGRATE",
+      "DEMO"
+    ],
+    "source_page_v2": 45,
+    "section": "Suara",
+    "summary_lines": [
+      "Aria adalah narator berbahasa Indonesia dengan profil narrator_aria dan locale",
+      "id-ID. Nilai awal kehangatan 0,9, humor 0,7, rasa ingin tahu 0,9, dramatis 0,6",
+      "dan misterius 0,4 memandu penulisan."
+    ],
+    "items": [
+      {
+        "key": "VOICE.01",
+        "label": "Ciri tutur",
+        "text_lines": [
+          "Gunakan kalimat yang enak diucapkan, satu gagasan per tarikan napas dan",
+          "pertanyaan yang bisa dijawab. Sesekali sebut nama pengusul. Hindari mengulang",
+          "sapaan dan memotong dialog karakter."
+        ]
+      },
+      {
+        "key": "VOICE.02",
+        "label": "Pagi dan penemuan",
+        "text_lines": [
+          "Pagi terasa cerah dan hangat. Ketika petunjuk terlihat, pendekkan kalimat dan",
+          "sisakan jeda. “Lihat tanah di dekat sumur. Ada jejak kecil di sana. Menurut",
+          "kalian, ke mana arahnya?”"
+        ]
+      },
+      {
+        "key": "VOICE.03",
+        "label": "Gua dan bahaya",
+        "text_lines": [
+          "Di gua, turunkan tempo dan beri ruang bagi gema. Saat dikejar, gunakan arahan",
+          "pendek yang cocok dengan gambar. “Budi sudah di jembatan. Luna masih di",
+          "belakangnya.”"
+        ]
+      },
+      {
+        "key": "VOICE.04",
+        "label": "Hadiah dan kehilangan",
+        "text_lines": [
+          "Sampaikan terima kasih sesudah hadiah sah. Saat kehilangan, pilih nada tenang.",
+          "Gunakan humor untuk kejadian ringan. Saat menjelaskan objektif, nyatakan benda",
+          "yang dibutuhkan dan jumlah yang masih kurang."
+        ]
+      },
+      {
+        "key": "VOICE.05",
+        "label": "Dialog dengan pemain",
+        "text_lines": [
+          "Gunakan sapaan kolektif untuk kelompok besar. Jika nama tidak aman dibaca atau",
+          "sulit dilafalkan, pakai “seorang teman kita”. Narator mengajak partisipasi",
+          "tanpa membacakan setiap komentar."
+        ]
+      },
+      {
+        "key": "VOICE.06",
+        "label": "Suara berkelanjutan",
+        "text_lines": [
+          "Aria selalu mengikuti dunia. Diam sementara merupakan pilihan saat jawaban",
+          "ditunggu, efek penting sedang terdengar atau karakter berbicara. Setelah jeda,",
+          "kembali dengan fakta baru atau pertanyaan yang masih relevan."
+        ]
+      },
+      {
+        "key": "VOICE.07",
+        "label": "Pemetaan TTS",
+        "text_lines": [
+          "Adapter menerjemahkan gaya ke parameter yang benar-benar didukung penyedia.",
+          "Bila kontrol emosi tidak tersedia, gunakan pilihan kata, panjang frasa dan",
+          "tanda baca. Uji sampel bersama pendengar Indonesia."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "SPEECH",
+    "kind": "baseline",
+    "title": "Dari teks ke suara dan subtitle",
+    "refs": [
+      "VOICE",
+      "COST",
+      "BEAT",
+      "CONTROL",
+      "INTEGRATE",
+      "DEMO"
+    ],
+    "source_page_v2": 46,
+    "section": "Suara",
+    "summary_lines": [
+      "Text-to-speech (TTS) membacakan narasi yang telah disetujui. Pisahkan",
+      "pembuatan teks, sintesis, pemutaran dan pencatatan agar gangguan suara tidak",
+      "menghentikan dunia."
+    ],
+    "items": [
+      {
+        "key": "SPEECH.01",
+        "label": "01  Composer",
+        "text_lines": [
+          "Buat speechId, sceneId, sumber event, bahasa, teks tampilan, teks pelafalan,",
+          "gaya, prioritas dan kondisi batal. Periksa fakta, moderasi, spoiler serta",
+          "relevansi adegan sebelum mengantre."
+        ]
+      },
+      {
+        "key": "SPEECH.02",
+        "label": "02  Antrean",
+        "text_lines": [
+          "Dahulukan peringatan penting, hasil aksi yang terlihat, pertanyaan aktif,",
+          "sapaan dan deskripsi suasana. Gabungkan sapaan berulang. Potong di batas frasa",
+          "kecuali operator melakukan mute darurat."
+        ]
+      },
+      {
+        "key": "SPEECH.03",
+        "label": "03  Pelafalan",
+        "text_lines": [
+          "Kamus mengatur nama karakter, singkatan dan angka. “Wood 2/5” di panel menjadi",
+          "“dua dari lima potong kayu”. Normalisasi simbol, hapus instruksi markup asing",
+          "dan pertahankan makna subtitle."
+        ]
+      },
+      {
+        "key": "SPEECH.04",
+        "label": "04  Sintesis",
+        "text_lines": [
+          "Pilih suara lokal atau cloud. Mulai dengan potongan audio awal yang cukup",
+          "untuk menghindari putus-putus, lalu isi buffer saat streaming. Periksa scene",
+          "sekali lagi sebelum memulai pemutaran."
+        ]
+      },
+      {
+        "key": "SPEECH.05",
+        "label": "05  Mixer",
+        "text_lines": [
+          "Pisahkan bus narasi, suara karakter, musik latar, ambience dan efek aksi.",
+          "Turunkan musik perlahan ketika Aria mulai berbicara dan pulihkan setelah frasa",
+          "selesai. Cegah dua suara utama saling menutupi."
+        ]
+      },
+      {
+        "key": "SPEECH.06",
+        "label": "06  Subtitle",
+        "text_lines": [
+          "Gunakan cap waktu audio aktual bila tersedia atau potongan frasa yang terukur.",
+          "Sinkronkan dengan awal pemutaran, bukan waktu permintaan API. Hapus sisa teks",
+          "ketika ucapan dibatalkan."
+        ]
+      },
+      {
+        "key": "SPEECH.07",
+        "label": "07  Bukti putar",
+        "text_lines": [
+          "Catat queued, synthesizing, ready, playing, finished atau cancelled. Hanya",
+          "ucapan yang benar-benar diputar boleh dianggap telah disampaikan lewat suara.",
+          "Catat juga informasi yang disampaikan lewat visual."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "COST",
+    "kind": "baseline",
+    "title": "Biaya dan kesinambungan",
+    "refs": [
+      "VOICE",
+      "SPEECH",
+      "BEAT",
+      "CONTROL",
+      "INTEGRATE",
+      "DEMO"
+    ],
+    "source_page_v2": 47,
+    "section": "Suara",
+    "summary_lines": [
+      "Pisahkan anggaran keputusan GPT dari anggaran karakter atau durasi TTS. Batas",
+      "500 panggilan harian pada rancangan awal adalah contoh untuk keputusan model.",
+      "Frekuensi narasi perlu diuji terpisah."
+    ],
+    "items": [
+      {
+        "key": "COST.01",
+        "label": "Tiga tingkat",
+        "text_lines": [
+          "Template tetap untuk “Selamat datang, {viewer}”. Template dinamis untuk",
+          "kedatangan yang dipengaruhi cuaca. Pilih model generatif saat perlu menyatukan",
+          "saran, menjawab pertanyaan kompleks atau berimprovisasi."
+        ]
+      },
+      {
+        "key": "COST.02",
+        "label": "Satu permintaan",
+        "text_lines": [
+          "Jika sesuai, gabungkan pilihan rencana, narasi niat, saran kamera dan",
+          "pertanyaan berikut. Jangan menyintesis keberhasilan sebelum hasil tersedia.",
+          "Simpan teks hasil rutin sebagai template lokal."
+        ]
+      },
+      {
+        "key": "COST.03",
+        "label": "Kunci cache",
+        "text_lines": [
+          "Gunakan hash teks pelafalan, bahasa, penyedia, ID serta versi suara, gaya,",
+          "tempo dan format audio. Ubah kunci bila kamus pelafalan berubah. Batasi",
+          "penyimpanan klip berisi nama pemain."
+        ]
+      },
+      {
+        "key": "COST.04",
+        "label": "Gangguan layanan",
+        "text_lines": [
+          "Saat cloud gagal, coba suara lokal yang telah diuji. Jika keduanya gagal,",
+          "tampilkan subtitle dan beri peringatan operator. Buang ucapan basi setelah",
+          "koneksi pulih. Jangan mengulang audio panjang dari awal."
+        ]
+      },
+      {
+        "key": "COST.05",
+        "label": "Contoh pengukuran",
+        "text_lines": [
+          "Dalam 60 menit, 120 ucapan dengan 80 klip cache dan 25 hasil lokal menyisakan",
+          "15 sintesis eksternal bila tiap kategori eksklusif. Ukur karakter tertagih",
+          "serta percobaan ulang secara terpisah."
+        ]
+      },
+      {
+        "key": "COST.06",
+        "label": "Indikator",
+        "text_lines": [
+          "Ukur p50 dan p95 waktu dari event ke audio pertama, jeda buffer kosong,",
+          "panjang antrean, proporsi cache, biaya per jam, selisih subtitle dan jumlah",
+          "koreksi narator. Tetapkan ambang setelah uji perangkat."
+        ]
+      },
+      {
+        "key": "COST.07",
+        "label": "Mode hemat",
+        "text_lines": [
+          "Matikan GPT dan TTS cloud bersamaan. Jalankan satu sesi dengan parser lokal,",
+          "alur tetap, narasi template dan suara lokal. Periksa bahwa tujuan, inventaris",
+          "serta kamera tetap berjalan."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "BEAT",
+    "kind": "baseline",
+    "title": "Satu adegan, satu pemicu",
+    "refs": [
+      "VOICE",
+      "SPEECH",
+      "COST",
+      "CONTROL",
+      "INTEGRATE",
+      "DEMO"
+    ],
+    "source_page_v2": 48,
+    "section": "Sinematik",
+    "summary_lines": [
+      "Narrative beat adalah satu kejadian kecil yang menyelaraskan narasi, kamera,",
+      "audio dan gerakan. Contoh suspicious_tree dimulai ketika mesin mendeteksi",
+      "tanda mencurigakan di dekat tree_01 yang boleh diperlihatkan."
+    ],
+    "items": [
+      {
+        "key": "BEAT.01",
+        "label": "Persiapan",
+        "text_lines": [
+          "Pastikan pohon terlihat, Luna dan Budi tersedia serta Budi membawa obor. Jika",
+          "obor tidak ada, lewati animasi mengangkatnya. Siapkan kamera alternatif bila",
+          "pandangan terhalang."
+        ]
+      },
+      {
+        "key": "BEAT.02",
+        "label": "Awal suara",
+        "text_lines": [
+          "Pada audio mulai, Aria berkata “Tunggu sebentar…” Mixer menurunkan musik dan",
+          "memainkan angin. Kamera bergerak pelan menuju pohon. Kabut lokal bersifat",
+          "visual dan tidak mengubah cuaca dunia."
+        ]
+      },
+      {
+        "key": "BEAT.03",
+        "label": "Gerak paralel",
+        "text_lines": [
+          "Luna berhenti di titik aman lalu look_at(tree_01). Budi mengangkat obor",
+          "menggunakan IK dan batas siku. Sistem 3D menjaga kontak kaki, volume tubuh",
+          "serta posisi genggaman selama kamera mendekat."
+        ]
+      },
+      {
+        "key": "BEAT.04",
+        "label": "Titik perhatian",
+        "text_lines": [
+          "Setelah fokus kamera tercapai, Aria bertanya “Kalian melihat sesuatu di balik",
+          "pohon itu?” Jika bukti belum terlihat, ganti dengan “Bagian mana yang ingin",
+          "kita periksa?” Hindari membocorkan isi di balik pohon."
+        ]
+      },
+      {
+        "key": "BEAT.05",
+        "label": "Penyelesaian",
+        "text_lines": [
+          "Setelah shot dan ucapan selesai, masuk wait_for_discovery. Keputusan",
+          "selanjutnya menunggu respons atau event investigasi. Jika target hilang,",
+          "batalkan zoom, pulihkan mixer dan pilih wide shot."
+        ]
+      },
+      {
+        "key": "BEAT.06",
+        "label": "Pustaka bersama",
+        "text_lines": [
+          "Sediakan discovery, mystery, danger, celebration, introduction, farewell,",
+          "reunion, community_success, unexpected_failure, cliffhanger, viewer_spotlight",
+          "dan emotional_reaction sebagai template dengan parameter."
+        ]
+      },
+      {
+        "key": "BEAT.07",
+        "label": "Urutan lengkap",
+        "text_lines": [
+          "Universe, story, arc, chapter, milestone, objective, quest dan beat. Beat",
+          "mengatur TTS, kamera, cahaya, audio serta activity. Activity turun ke action,",
+          "subaction, aksi atomik, kanal, sendi dan GPU."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "CONTROL",
+    "kind": "baseline",
+    "title": "Ruang kendali narator",
+    "refs": [
+      "VOICE",
+      "SPEECH",
+      "COST",
+      "BEAT",
+      "INTEGRATE",
+      "DEMO"
+    ],
+    "source_page_v2": 49,
+    "section": "Studio",
+    "summary_lines": [
+      "Rute usulan /narrator menampilkan status Aria dan alasan operasional tiap",
+      "keputusan. Sambungkan ke /control dan /debug. Informasi rahasia hanya tersedia",
+      "bagi peran penulis yang berwenang."
+    ],
+    "items": [
+      {
+        "key": "CONTROL.01",
+        "label": "Panel cerita",
+        "text_lines": [
+          "Tampilkan The Lost Kingdom, sesi 024, bab 03 dan sasaran mencari pintu",
+          "kerajaan. Tandai kehilangan makanan dan penemuan jejak selesai, investigasi",
+          "hutan aktif, reruntuhan serta artefak belum terbuka."
+        ]
+      },
+      {
+        "key": "CONTROL.02",
+        "label": "Panel suara",
+        "text_lines": [
+          "Tampilkan bahasa, suara, emosi, kalimat aktif, panjang antrean, kondisi",
+          "buffer, metode sintesis dan indikator subtitle. Bedakan teks draf, disetujui",
+          "dan yang benar-benar diputar."
+        ]
+      },
+      {
+        "key": "CONTROL.03",
+        "label": "Panel saran",
+        "text_lines": [
+          "Tampilkan proporsi masuk gua 35%, kembali 21%, obor 18%, makanan 12% dan",
+          "lainnya 14%. Beri label jumlah komentar atau jumlah orang. Sertakan satu ide",
+          "minoritas yang lolos pemeriksaan."
+        ]
+      },
+      {
+        "key": "CONTROL.04",
+        "label": "Panel keputusan",
+        "text_lines": [
+          "Daftar kandidat beserta skor, syarat yang belum terpenuhi, ID rencana, versi",
+          "dunia dan hasil validator. Inspect membuka kaitan antara peristiwa, tindakan,",
+          "ucapan dan shot yang disiarkan."
+        ]
+      },
+      {
+        "key": "CONTROL.05",
+        "label": "Kontrol langsung",
+        "text_lines": [
+          "Pause AI menghentikan keputusan generatif baru. Mute TTS menghentikan suara.",
+          "Manual Narration memasukkan teks operator melalui pemeriksaan yang sama. Save",
+          "Snapshot menyimpan progres dan nomor event terakhir."
+        ]
+      },
+      {
+        "key": "CONTROL.06",
+        "label": "Serah terima",
+        "text_lines": [
+          "Saat operator mengambil alih, tandai rencana tertunda. Sebelum otomatisasi",
+          "dilanjutkan, bangun konteks baru, singkirkan audio usang dan periksa apakah",
+          "tujuan telah diselesaikan selama intervensi."
+        ]
+      },
+      {
+        "key": "CONTROL.07",
+        "label": "Pratinjau aman",
+        "text_lines": [
+          "Periksa /output dari sisi penonton sebelum live. Jangan tampilkan ID akun,",
+          "saldo privat, komentar yang ditolak, kunci API, fakta rahasia atau daftar",
+          "akhir yang belum terbuka."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "INTEGRATE",
+    "kind": "baseline",
+    "title": "Integrasi paket dan pengujian",
+    "refs": [
+      "VOICE",
+      "SPEECH",
+      "COST",
+      "BEAT",
+      "CONTROL",
+      "DEMO"
+    ],
+    "source_page_v2": 50,
+    "section": "Studio",
+    "summary_lines": [
+      "Tambahkan tujuh paket di bawah packages/. Gunakan event dan kontrak versi dari",
+      "core agar editor, simulator dan aplikasi ruang kerja dapat memakai komponen",
+      "yang sama."
+    ],
+    "items": [
+      {
+        "key": "INTEGRATE.01",
+        "label": "narrative/",
+        "text_lines": [
+          "story-bible, story-graph, story-state, goal-planner, milestone-manager,",
+          "quest-manager, narrative-beats, consequence-engine, knowledge-manager dan",
+          "spoiler-guard."
+        ]
+      },
+      {
+        "key": "INTEGRATE.02",
+        "label": "game-master/",
+        "text_lines": [
+          "context-builder, candidate-generator, decision-provider, action-planner,",
+          "capability-registry, plan-validator, improvisation dan fallback. Uji dengan",
+          "penyedia keputusan tiruan sebelum memanggil GPT."
+        ]
+      },
+      {
+        "key": "INTEGRATE.03",
+        "label": "narrator/",
+        "text_lines": [
+          "personality, narration-composer, dialogue, response-generator, emotion,",
+          "speech-scheduler dan narration-history. Bandingkan setiap klaim hasil dengan",
+          "event publik yang dirujuk."
+        ]
+      },
+      {
+        "key": "INTEGRATE.04",
+        "label": "audience/",
+        "text_lines": [
+          "comment-parser, intent-classifier, suggestion-grouping, sentiment,",
+          "unique-ideas, moderation dan audience-summary. Uji komentar berulang, bahasa",
+          "ambigu, konflik saran dan permintaan membocorkan aturan."
+        ]
+      },
+      {
+        "key": "INTEGRATE.05",
+        "label": "memory/",
+        "text_lines": [
+          "working, episodic, permanent, character, viewer, world dan summarizer. Uji",
+          "satu sesi terputus di tengah investigasi lalu pulih tanpa pengulangan hadiah",
+          "atau kebocoran pengetahuan."
+        ]
+      },
+      {
+        "key": "INTEGRATE.06",
+        "label": "speech/",
+        "text_lines": [
+          "tts-provider, local-tts, cloud-tts, speech-cache, pronunciation, streaming,",
+          "subtitle dan voice-profile. Putuskan layanan di tengah frasa. Pastikan tidak",
+          "ada pemutaran ganda saat pulih."
+        ]
+      },
+      {
+        "key": "INTEGRATE.07",
+        "label": "cinematic/",
+        "text_lines": [
+          "camera-director, shot-planner, audio-direction, synchronization dan",
+          "scene-composer. Gunakan satu pengendali kamera bersama paket director. Uji",
+          "kehilangan target ketika zoom dan pembatalan audio."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "DEMO",
+    "kind": "baseline",
+    "title": "Uji penerimaan satu perjalanan",
+    "refs": [
+      "VOICE",
+      "SPEECH",
+      "COST",
+      "BEAT",
+      "CONTROL",
+      "INTEGRATE",
+      "TEST"
+    ],
+    "source_page_v2": 51,
+    "section": "Studio",
+    "summary_lines": [
+      "Gunakan skenario ini sebagai demonstrasi ujung ke ujung setelah uji karakter",
+      "dan populasi. Jalankan dengan seed tetap pada simulator lalu ulangi dengan",
+      "suara, renderer 3D dan OBS aktif."
+    ],
+    "items": [
+      {
+        "key": "DEMO.01",
+        "label": "A  Persiapan",
+        "text_lines": [
+          "Muat Willow, Luna, Budi, stok dua kayu dan satu tali serta empat akun uji.",
+          "Pastikan fakta naga berstatus rahasia. Mulai rekaman dunia, kamera, keputusan,",
+          "subtitle dan audio yang benar-benar dimainkan."
+        ]
+      },
+      {
+        "key": "DEMO.02",
+        "label": "B  Bahasa biasa",
+        "text_lines": [
+          "Kirim usulan Andi, Sinta, Kevin dan Rina tanpa tanda seru. Periksa kelompok",
+          "berisi tiga petualang, hanya satu obor dipesan dan kekurangan tiga kayu",
+          "diumumkan. Kirim komentar yang sama lagi untuk menguji duplikasi."
+        ]
+      },
+      {
+        "key": "DEMO.03",
+        "label": "C  Arah dan pilihan",
+        "text_lines": [
+          "Biarkan penonton bertani tanpa batas waktu, lalu pilih jejak sebagai",
+          "alternatif membuat jebakan. Tujuan utama tetap terbuka. Setelah bukti sah",
+          "ditemukan, periksa perubahan milestone serta akibat pada inventaris."
+        ]
+      },
+      {
+        "key": "DEMO.04",
+        "label": "D  Gangguan",
+        "text_lines": [
+          "Tahan respons GPT, pindahkan target kamera lalu putuskan TTS cloud. Periksa",
+          "penolakan rencana usang, pemulihan shot, ucapan lokal atau subtitle. Pastikan",
+          "Aria tidak menyatakan peti terbuka tanpa event sukses."
+        ]
+      },
+      {
+        "key": "DEMO.05",
+        "label": "E  Lintas sesi",
+        "text_lines": [
+          "Simpan setelah Rina menemukan kunci. Buka sesi berikutnya dan verifikasi",
+          "rekap, pertanyaan terbuka, nama kontributor dan batas spoiler. Mainkan ulang",
+          "memakai hasil eksternal terekam, tanpa permintaan model baru."
+        ]
+      },
+      {
+        "key": "DEMO.06",
+        "label": "F  Bukti kelulusan",
+        "text_lines": [
+          "Sertakan log event, transkrip bertanda waktu, video bersih, selisih state dan",
+          "metrik biaya. Gagal bila ada transaksi ganda, tindakan di luar katalog, hasil",
+          "rekaan, bocoran rahasia atau progres karena durasi siaran."
+        ]
+      },
+      {
+        "key": "DEMO.07",
+        "label": "Status edisi 02",
+        "text_lines": [
+          "Dokumen menyatukan rancangan mesin, karakter portabel dan pengarah cerita.",
+          "Nama Aria serta The Lost Kingdom merupakan contoh yang dapat diganti. Pilihan",
+          "model, suara, renderer 3D dan kapasitas produksi menunggu pengujian."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "UNIVERSE",
+    "kind": "spec",
+    "title": "Hierarki serial modular",
+    "refs": [
+      "BIBLE",
+      "ARC",
+      "CLOCK",
+      "CATALOG"
+    ],
+    "chain": [
+      "universe",
+      "series",
+      "season",
+      "episode",
+      "chapter",
+      "milestone",
+      "objective",
+      "quest",
+      "beat",
+      "activity",
+      "action",
+      "subaction",
+      "atomic_action",
+      "channel",
+      "transform",
+      "GPU"
+    ],
+    "scope": {
+      "universe": "Kanon, sejarah, hukum, geografi, faksi, dunia bersama dan cabang waktu.",
+      "series": "Premis, genre, karakter utama dan tujuan lintas season.",
+      "season": "Konflik besar, syarat pembuka, sasaran dan finale.",
+      "episode": "Petualangan independen dengan input, output, casting dan ending.",
+      "below_episode": "Bab mengelompokkan milestone. Objective dapat ditempuh melalui quest berbeda.",
+      "shared_lines": [
+        "Beat merujuk modul suara, kamera, aksi dan efek. Graf dependensi tidak",
+        "menyalin aset."
+      ]
+    },
+    "example": {
+      "universe": "aetheria",
+      "series": "lost_kingdom",
+      "s01_The_Beginning": [
+        "The Missing Food",
+        "The Forbidden Forest",
+        "The Little Dragon",
+        "The Ancient Key",
+        "The Hidden Gate"
+      ],
+      "s02_Beyond_The_Gate": [
+        "The Forgotten City",
+        "The Sleeping Guardian",
+        "The Underground River",
+        "The Crystal Tower"
+      ],
+      "s03": "The Awakening",
+      "spin_offs": [
+        "The Little Dragon",
+        "The Merchant’s Journey"
+      ]
+    },
+    "rule_lines": [
+      "Peristiwa spin-off hanya memengaruhi serial utama lewat kontinuitas bersama",
+      "dan ekspor sah."
+    ]
+  },
+  {
+    "id": "CATALOG",
+    "kind": "spec",
+    "title": "Tata letak konten dan resolusi paket",
+    "refs": [
+      "REPO",
+      "PACKAGE",
+      "BIBLE",
+      "MANAGER"
+    ],
+    "root": "content/",
+    "paths": {
+      "universes/{u}/": "manifest.json, lore/, geography/, factions/, world-rules/, timeline/, history/",
+      "series/{series}/": "manifest.json, story-bible/, main-characters/, narrative-rules/",
+      "season-{nn}/": "manifest.json, season-goals.json, season-conflicts.json, episodes/",
+      "episodes/{episode}/_lines": [
+        "manifest.json, story/, casting/, scenes/, quests/, encounters/,",
+        "narrative-beats/, cinematics/"
+      ],
+      "story/_lines": [
+        "premise.md, objectives.json, milestones.json, conflicts.json, secrets.json,",
+        "revelations.json, endings.json"
+      ],
+      "casting/": "characters.json, roles.json, relationships.json",
+      "continuity/": "requirements.json, imports.json, exports.json, consequences.json",
+      "narrator/": "instructions.json, knowledge.json, opening.json",
+      "tests/": "Contoh masuk, semua ending, dependensi hilang, izin, migrasi dan replay."
+    },
+    "shared": [
+      "characters",
+      "environments",
+      "animations",
+      "objects",
+      "vehicles",
+      "creatures",
+      "professions",
+      "narrators",
+      "voices",
+      "music",
+      "sound-effects",
+      "narrative-templates",
+      "gameplay-modules"
+    ],
+    "resolution": [
+      "Episode berada di bawah season, season di bawah series. Referensikan universe melalui manifest.",
+      "Peta alias menghubungkan stories/ dan characters/ lama ke paket kanonik tanpa duplikasi.",
+      "Resolver memilih dependensi kompatibel lalu mengunci versi dan hash pada awal aktivasi."
+    ]
+  },
+  {
+    "id": "CONTRACT",
+    "kind": "fixture",
+    "title": "Story Contract | contoh episode lengkap",
+    "refs": [
+      "OUTCOME",
+      "CAST",
+      "VALIDATE"
+    ],
+    "manifest": {
+      "id": "aetheria.lost_kingdom.s01.e03",
+      "version": "1.0.0",
+      "schemaVersion": 1,
+      "title": "The Little Dragon",
+      "timeline": "aetheria.main",
+      "timeLimit": null,
+      "requires": {
+        "completed": [
+          "aetheria.lost_kingdom.s01.e02"
+        ],
+        "flags": {
+          "forest_unlocked": true
+        }
+      },
+      "imports": [
+        "world.population",
+        "world.buildings",
+        "player.inventory",
+        "character.relationships",
+        "story.discoveries"
+      ],
+      "goalsAll": [
+        "discover_dragon",
+        "resolve_food_mystery"
+      ],
+      "allowedEndings": [
+        "dragon_befriended",
+        "dragon_relocated",
+        "dragon_escaped"
+      ],
+      "exports": {
+        "dragon_status": "enum(companion,mountain,unknown)",
+        "dragon_relationship": "integer[0,100]",
+        "village_reputation": "integer[0,100]",
+        "forest_safety": "boolean"
+      },
+      "next": [
+        "aetheria.lost_kingdom.s01.e04"
+      ]
+    },
+    "guard": [
+      "Syarat masuk tidak terpenuhi berarti blocked, jangan mengarang nilai impor.",
+      "Semua goalsAll benar dan tepat satu ending sah sebelum status completed.",
+      "Nilai ekspor berasal dari state terverifikasi. Manifest contoh bukan perintah mengubah state."
+    ]
+  },
+  {
+    "id": "OUTCOME",
+    "kind": "fixture",
+    "title": "Bukti akhir episode dan jejak kontribusi",
+    "refs": [
+      "CONTRACT",
+      "BRANCH",
+      "TRANSITION"
+    ],
+    "result": {
+      "id": "run7.e03.finish",
+      "episode": "aetheria.lost_kingdom.s01.e03",
+      "version": "1.0.0",
+      "timeline": "aetheria.main",
+      "status": "completed",
+      "goals": {
+        "discover_dragon": true,
+        "resolve_food_mystery": true
+      },
+      "ending": "dragon_befriended",
+      "exports": {
+        "dragon_status": "companion",
+        "dragon_relationship": 95,
+        "village_reputation": 80,
+        "forest_safety": true
+      },
+      "contributors": [
+        "Andi",
+        "Sinta",
+        "Kevin",
+        "Rina"
+      ],
+      "evidence": [
+        "run7.dragon_seen",
+        "run7.food_resolved",
+        "run7.friendship_confirmed"
+      ]
+    },
+    "notes": [
+      "Contoh memakai nama publik. Simpan kontribusi produksi dengan ID pemain dan event sumber.",
+      "Konsumen memeriksa namespace, versi, timeline, kelengkapan field, rentang dan bukti sebelum impor.",
+      "Nilai reputasi, relasi dan keamanan bukan konstanta untuk ending lain."
+    ]
+  },
+  {
+    "id": "BRANCH",
+    "kind": "spec",
+    "title": "Percabangan dengan tujuan bersama",
+    "refs": [
+      "CONTRACT",
+      "OUTCOME",
+      "CLOCK",
+      "PLAN"
+    ],
+    "target": "Episode 04 membutuhkan penyeberangan jurang untuk menyelidiki kunci kuno.",
+    "cases": [
+      {
+        "if": "dragon_befriended",
+        "state": "companion",
+        "candidate": "fly_across",
+        "guard": "Naga hadir, mampu membawa penumpang dan rute aman."
+      },
+      {
+        "if": "dragon_relocated",
+        "state": "mountain",
+        "candidate": "build_bridge",
+        "guard": "Resep, kayu, pembangun, lokasi dan izin tersedia."
+      },
+      {
+        "if": "dragon_escaped",
+        "state": "unknown",
+        "candidate": "seek_alternate_route",
+        "guard": "Ada rute eksplorasi yang terdaftar. Lokasi naga belum diketahui."
+      }
+    ],
+    "fallback": [
+      "Jika naga belum bisa terbang, cari jembatan yang ada atau quest mengumpulkan bahan.",
+      "Jika semua rute tertutup, simpan tujuan terbuka dan laporkan hambatan. Jangan memaksa ending.",
+      "Setelah jalur bertemu, pertahankan riwayat, relasi, pembangunan dan perubahan stok."
+    ],
+    "narration": [
+      "Sebut penyelamatan naga hanya dengan bukti. Jangan menjanjikan terbang sebelum validasi.",
+      "Klaim ada kayu cukup harus berdasarkan stok bebas. Suara misterius memerlukan event suara."
+    ]
+  },
+  {
+    "id": "CAST",
+    "kind": "spec",
+    "title": "Peran independen dan pergantian pemeran",
+    "refs": [
+      "PACKAGE",
+      "SDK",
+      "JOIN",
+      "PERSIST"
+    ],
+    "layers": [
+      "Definition: rig, matematika, penampilan, animasi, suara, capabilities.",
+      "Personality: sifat, preferensi, gaya perilaku. Role: protagonis, pendamping, mentor, lawan atau pendukung.",
+      "Instance: posisi, energi, emosi dan aktivitas. Persisten: memori, relasi, inventaris, XP dan sejarah."
+    ],
+    "required": {
+      "protagonist": [
+        "walk",
+        "talk",
+        "investigate"
+      ],
+      "companion": [
+        "follow",
+        "carry",
+        "help"
+      ],
+      "mentor": [
+        "talk",
+        "explain"
+      ]
+    },
+    "candidates": [
+      {
+        "protagonist": "luna",
+        "companion": "budi",
+        "mentor": "elder_01"
+      },
+      {
+        "protagonist": "sakura",
+        "companion": "robot_01",
+        "mentor": "wizard_03"
+      },
+      {
+        "protagonist": "luna",
+        "companion": "viewer_1028",
+        "mentor": "wizard_03"
+      }
+    ],
+    "steps": [
+      "Resolusi role ke instance sebelum penjadwalan. Tolak kemampuan, rig, slot atau izin yang tidak cocok.",
+      "Viewer dapat memimpin ekspedisi berdasarkan kontribusi dan persetujuan. Definisikan role guide jika perlu.",
+      "Saat offline gunakan controller yang diizinkan, pengganti sementara atau tunggu persetujuan.",
+      "Mengganti pemeran tidak memindahkan kepemilikan, pengetahuan atau persetujuan pemain lama."
+    ]
+  },
+  {
+    "id": "GENRE",
+    "kind": "spec",
+    "title": "Komposisi genre dan modul gameplay",
+    "refs": [
+      "CAST",
+      "REGISTRY",
+      "FLOW"
+    ],
+    "library": [
+      "farming",
+      "fishing",
+      "crafting",
+      "building",
+      "trading",
+      "economy",
+      "exploration",
+      "combat",
+      "racing",
+      "investigation",
+      "cooking",
+      "education",
+      "dialogue"
+    ],
+    "recipes": {
+      "Tiny Restaurant": [
+        "cooking",
+        "trading",
+        "economy",
+        "building",
+        "dialogue"
+      ],
+      "The Lost Kingdom": [
+        "exploration",
+        "crafting",
+        "investigation",
+        "building",
+        "dialogue"
+      ],
+      "Little Village": [
+        "farming",
+        "fishing",
+        "building",
+        "economy"
+      ]
+    },
+    "concepts": [
+      "Space Colony: eksplorasi ruang angkasa",
+      "Zombie Island: survival",
+      "Monster Academy: pendidikan",
+      "Ocean World: bawah laut",
+      "Detective Agency: misteri",
+      "Racing League: kompetisi",
+      "AI Office: simulasi kerja"
+    ],
+    "reuse_lines": [
+      "Luna bisa menjadi petualang, pemilik restoran, guru, astronaut, asisten kerja",
+      "atau teman desktop."
+    ],
+    "extension_lines": [
+      "Jika kemampuan belum ada, tambahkan modul berversi dan uji dependensinya",
+      "sebelum live. Daftar genre adalah rancangan."
+    ]
+  },
+  {
+    "id": "NARRATORS",
+    "kind": "spec",
+    "title": "Profil narator portabel dan giliran bicara",
+    "refs": [
+      "VOICE",
+      "MEMORY",
+      "SECRET",
+      "SPEECH"
+    ],
+    "path": "content/narrators/{id}/",
+    "files": [
+      "personality.json",
+      "voice.json",
+      "narration-style.json",
+      "vocabulary.json"
+    ],
+    "profiles": {
+      "aria": "hangat dan penasaran",
+      "professor": "edukatif",
+      "storyteller": "dramatis dan emosional",
+      "comedian": "humor santai",
+      "detective": "analitis dan misterius",
+      "documentary": "observasional"
+    },
+    "swap": [
+      "Ganti profil pada batas beat. Selesaikan atau batalkan antrean lama, muat kamus, cek suara cadangan.",
+      "Wariskan hanya memori publik relevan, pertanyaan terbuka dan progres. Jangan mengubah timeline.",
+      "Dua narator memakai satu antrean dengan speakerId, turnId, hak bicara tunggal dan prioritas interupsi.",
+      "Uji pergantian season ketika pertanyaan masih terbuka. Narator baru tidak mengulang jawaban lama."
+    ]
+  },
+  {
+    "id": "PERSIST",
+    "kind": "spec",
+    "title": "Umur data dan identitas kontinuitas",
+    "refs": [
+      "MEMORY",
+      "TRANSITION",
+      "TIMELINE"
+    ],
+    "scope": {
+      "action": "Pose sementara dan kanal dilepas saat aksi selesai.",
+      "scene": "Ekspresi sesaat, fokus kamera, ambience.",
+      "quest": "Objective lokal dan reservasi. Catat hasil permanen sebelum membersihkan.",
+      "episode": "Petunjuk lokal. Ekspor bukti relevan dan keputusan lintas bab.",
+      "season": "Konflik, peralatan dan mata uang sesuai aturan transisi.",
+      "timeline": "Sejarah dunia, bangunan, rumah, relasi, reputasi dan memori karakter.",
+      "account": "Identitas pemain dan achievement yang secara eksplisit global."
+    },
+    "transition": {
+      "preserve": [
+        "player.identity",
+        "player.progression",
+        "world.buildings",
+        "character.relationships",
+        "story.history"
+      ],
+      "reset": [
+        "temporary_effects",
+        "camera_state",
+        "episode_objectives"
+      ],
+      "transform": [
+        "season_currency",
+        "season_equipment"
+      ]
+    },
+    "keys": [
+      "universeId + timelineId + runId + instanceId",
+      "accountId terpisah dari avatar dan nama publik"
+    ],
+    "invariant_lines": [
+      "Field yang tidak dipetakan atau konversi tanpa rumus berversi memblokir",
+      "migrasi. Simpan sumber dan audit hasil."
+    ]
+  },
+  {
+    "id": "TRANSITION",
+    "kind": "spec",
+    "title": "Aktivasi episode yang dapat dipulihkan",
+    "refs": [
+      "PERSIST",
+      "MANAGER",
+      "ENDINGS",
+      "TEST"
+    ],
+    "states": [
+      "ACTIVE",
+      "FINISH_CONFIRMED",
+      "CHECKPOINTED",
+      "STAGED",
+      "COMMITTED",
+      "ACTIVE_NEXT"
+    ],
+    "steps": [
+      "Validasi bukti tujuan dan ending. Hentikan penerimaan aksi baru yang menulis state episode lama.",
+      "Tunggu titik aman, selesaikan atau batalkan transaksi tertunda. Simpan snapshot, log cursor, versi aset dan seed.",
+      "Salin state ke area staging. Impor ekspor, jalankan preserve, reset dan transform. Validasi skema serta invariannya.",
+      "Atomikkan perubahan activeEpisode, checkpoint tujuan dan tanda transisi unik dalam satu commit.",
+      "Terbitkan EpisodeActivated lewat outbox idempoten. Bangun ulang tampilan, putar rekap, buka input."
+    ],
+    "transitionKey": "timelineId + runId + sourceCompletionId + targetId + targetVersion",
+    "on_failure": [
+      "Sebelum commit, tinggalkan snapshot sah dan ulangi staging setelah diperbaiki.",
+      "Sesudah commit, baca tanda transisi dan lanjutkan efek yang belum selesai. Jangan menerapkan konversi dua kali.",
+      "Jika sudah ada aksi baru, gunakan migrasi kompensasi teruji. Hindari menghapus progres dengan rollback mentah."
+    ]
+  },
+  {
+    "id": "TIMELINE",
+    "kind": "spec",
+    "title": "Enam pola kelanjutan",
+    "refs": [
+      "UNIVERSE",
+      "TRANSITION",
+      "PERSIST"
+    ],
+    "modes": {
+      "direct": "Mulai dari akhir episode sebelumnya, termasuk lokasi bila kompatibel.",
+      "time_skip_lines": [
+        "Contoh lima tahun dalam cerita. Terapkan aturan usia, desa dan relasi yang",
+        "disetujui sekali."
+      ],
+      "branch": "Pilih E04A, E04B atau E04C dari hasil E03. Simpan bukti dan jalur yang dipilih.",
+      "spin_off": "Seri tokoh pendukung dapat membaca sejarah bersama sesuai izin ekspor.",
+      "crossover_lines": [
+        "Dua seri berpartisipasi dalam event khusus dengan kontrak impor dan ekspor",
+        "masing-masing."
+      ],
+      "alternate_lines": [
+        "Buat timeline baru dari snapshot. Luna fantasi, kantor, modern dan ruang",
+        "angkasa terisolasi."
+      ]
+    },
+    "conflict": [
+      "Satu penulis sah untuk tiap fakta kanon. Crossover menentukan otoritas tiap field sebelum aktivasi.",
+      "Blokir dua perubahan yang bertentangan sampai ada resolusi eksplisit. Jangan menimpa sejarah otomatis.",
+      "Lompatan waktu hanya melalui keputusan cerita sah. Tidak disimpulkan dari waktu offline."
+    ]
+  },
+  {
+    "id": "ENDINGS",
+    "kind": "spec",
+    "title": "Akhir, rekap dan sesi streaming",
+    "refs": [
+      "MEMORY",
+      "SECRET",
+      "PERSIST",
+      "TRANSITION"
+    ],
+    "types": {
+      "complete": "Tujuan tercapai",
+      "cliffhanger": "Pertanyaan spesifik tetap terbuka",
+      "branching": "Hasil memilih penerus",
+      "open": "Beberapa masa depan dimungkinkan",
+      "secret": "Memerlukan bukti tersembunyi yang sah",
+      "season_finale": "Konflik utama season selesai",
+      "world_transition": "Masuk era dunia baru"
+    },
+    "sessions": [
+      "E01 dapat berlangsung sesi 01-03, E02 sesi 04 dan E03 sesi 05-09.",
+      "Sesi 10 dapat menutup E04, menyelesaikan E05 dan memulai E06. Jangan mengikat kedua penghitung."
+    ],
+    "recap": [
+      "Ambil log publik sejak rekap terakhir, deduplikasi, cocokkan fakta dengan state sekarang.",
+      "Pilih perubahan dunia, keputusan penting, kontributor yang boleh disebut dan pertanyaan belum terjawab.",
+      "Tutup dengan konsekuensi terkonfirmasi. Buka episode berikut dengan Previously On dan undangan bertindak.",
+      "Contoh bersyarat: Andi membantu membangun jembatan, Sinta memasok makanan, Rina menemukan kunci."
+    ]
+  },
+  {
+    "id": "MANAGER",
+    "kind": "spec",
+    "title": "Content Package Manager dan Free World Mode",
+    "refs": [
+      "CATALOG",
+      "TRANSITION",
+      "VALIDATE"
+    ],
+    "pipeline": [
+      "discover",
+      "resolve_dependencies",
+      "validate_schema",
+      "check_compatibility",
+      "preload_assets",
+      "pin_versions",
+      "stage_migration",
+      "ready",
+      "activate_at_safe_point"
+    ],
+    "scenarios": [
+      "Saat E04 aktif, pasang E05 berdampingan. Versi E04 tidak berubah. READY tidak berarti sudah aktif.",
+      "Tolak siklus dependensi paket, hash salah, aset wajib hilang dan kapabilitas yang belum terdaftar.",
+      "Jika penerus belum siap setelah ending, aktifkan Free World Mode. Izinkan kehidupan, interaksi dan side quest sah.",
+      "Simpan hasil akhir episode tetap. Catat perubahan dunia bebas di log baru dan validasi ulang stok saat mengaktifkan penerus.",
+      "Jika paket gagal, karantina versinya. Pertahankan dunia aktif dan pakai kembali paket sah terakhir jika kompatibel."
+    ]
+  },
+  {
+    "id": "EDITOR",
+    "kind": "spec",
+    "title": "Story Designer berbasis browser",
+    "refs": [
+      "UI",
+      "CONTROL",
+      "MANAGER",
+      "TEST"
+    ],
+    "layout": [
+      "Panel kiri: universe, series, season, episode, karakter dan aset.",
+      "Tengah: graf episode, cabang ending, jalur bertemu dan syarat tiap edge.",
+      "Inspector: ID, requirements, peran, data warisan, narator, tujuan, ending dan timeLimit null."
+    ],
+    "tasks": [
+      "Drag and drop urutan, tambah konflik dan cabang, ganti casting, pilih narator, atur tujuan season.",
+      "Validasi referensi sesudah perubahan urutan. Edit draft terpisah dari versi live. Ekspor paket terkunci.",
+      "Simulasikan graf terbatas per fixture. Untuk loop atau kombinasi besar gunakan batas eksplorasi dan laporkan cakupan.",
+      "Bedakan loop aktivitas yang bisa keluar, kondisi menunggu viewer dan deadlock tanpa jalur sah."
+    ]
+  },
+  {
+    "id": "ANALYTICS",
+    "kind": "spec",
+    "title": "Produksi season berikutnya",
+    "refs": [
+      "EDITOR",
+      "MANAGER",
+      "SECRET",
+      "MODEL"
+    ],
+    "inputs": [
+      "Ringkasan contoh 30 sesi, karakter favorit, interaksi menarik, pilihan berpengaruh dan lokasi populer.",
+      "Konflik terbuka, relasi, misteri, kontribusi, kejadian lucu dan achievement komunitas."
+    ],
+    "workflow": [
+      "Ambil agregat yang relevan dan cocokkan dengan event kanon. Hindari ekspor percakapan privat.",
+      "Model besar menyusun proposal konflik, jalur alternatif dan graf season berikut di luar runtime.",
+      "Cek kemampuan, kesinambungan, izin dan kemungkinan akhir. Simulasikan migrasi dari tiap hasil season sebelumnya.",
+      "Penulis meninjau dan menyetujui paket. Runtime kecil hanya memilih langkah dari versi disetujui."
+    ],
+    "limit_lines": [
+      "Statistik popularitas bukan bukti perubahan kanon. Proposal AI tidak otomatis",
+      "diterbitkan."
+    ]
+  },
+  {
+    "id": "MODULES",
+    "kind": "spec",
+    "title": "Kepemilikan modul seri",
+    "refs": [
+      "INTEGRATE",
+      "REPO",
+      "CATALOG"
+    ],
+    "packages": {
+      "universe-engine": "kanon dan hukum dunia",
+      "series-manager": "seri dan keterkaitan",
+      "season-manager": "konflik dan finale",
+      "episode-manager": "siklus episode",
+      "story-contract": "skema input/output",
+      "story-graph": "jalur dan syarat",
+      "story-casting": "role ke instance",
+      "story-transition": "koordinasi checkpoint dan commit",
+      "continuity-engine": "canon, timeline, consequence, history, inheritance, migration",
+      "content-manager_lines": [
+        "package-loader, dependency-resolver, versioning, compatibility, activation,",
+        "rollback"
+      ],
+      "gameplay-modules": "aturan genre",
+      "narrator-manager": "profil dan giliran",
+      "recap-generator": "fakta publik",
+      "ending-manager": "syarat akhir",
+      "free-world-mode": "kegiatan selingan",
+      "story-analytics": "agregat produksi",
+      "story-simulator": "uji jalur dan migrasi"
+    },
+    "rule_lines": [
+      "Komponen modular, dapat dipakai ulang dan berversi, termasuk rig, aksi, musik,",
+      "kamera, voice, AI dan TTS. story-graph berbagi satu implementasi dengan",
+      "narrative/story-graph."
+    ]
+  },
+  {
+    "id": "AUTH",
+    "kind": "spec",
+    "title": "Kontrak event runtime usulan",
+    "refs": [
+      "PIPE",
+      "DECISION",
+      "EVIDENCE",
+      "SCHED"
+    ],
+    "required": [
+      "eventId",
+      "type",
+      "schemaVersion",
+      "timelineId",
+      "runId",
+      "tick",
+      "seq",
+      "worldRevision",
+      "source",
+      "payload"
+    ],
+    "optional": [
+      "actorId",
+      "targetId",
+      "parentId",
+      "planId",
+      "episodeId",
+      "visibility"
+    ],
+    "semantics": [
+      "Urutkan per run menurut tick lalu seq. Tolak ID sama dengan payload berbeda. Duplikat identik memakai hasil pertama.",
+      "Bedakan request, accepted, started, committed, failed dan cancelled. Hanya otoritas dunia menerbitkan hasil.",
+      "Jika visibility tidak diketahui, jangan gunakan untuk keluaran publik. Periksa izin lagi saat pemutaran.",
+      "Pisahkan state dunia dari kamera. Simpan keputusan eksternal aktual untuk replay deterministik."
+    ]
+  },
+  {
+    "id": "VALIDATE",
+    "kind": "spec",
+    "title": "Pemeriksaan kontrak episode",
+    "refs": [
+      "CONTRACT",
+      "OUTCOME",
+      "TRANSITION"
+    ],
+    "rules": [
+      "ID harus unik per versi. Periksa referensi dependensi dan hash sebelum staging.",
+      "Cocokkan result.episode dengan manifest.id, version dan timeline. Semua goalsAll harus true.",
+      "Ending harus anggota allowedEndings. Periksa bukti dan tipe setiap ekspor. Jangan terima field tidak terdaftar.",
+      "Cocokkan dragon_befriended dengan companion, dragon_relocated dengan mountain dan dragon_escaped dengan unknown.",
+      "Periksa tujuan next tersedia dan menerima versi ekspor. Jika belum siap, gunakan MANAGER.",
+      "Kunci idempotensi wajib unik per perpindahan. Uji eksekusi berulang sebelum rilis."
+    ]
+  },
+  {
+    "id": "TEST",
+    "kind": "test_plan",
+    "title": "Matriks uji penerimaan tambahan",
+    "refs": [
+      "DEMO",
+      "VALIDATE",
+      "TRANSITION"
+    ],
+    "cases": [
+      [
+        "T01",
+        "Simpan di tengah episode, lanjut besok",
+        "Tujuan tidak berubah karena berakhirnya sesi."
+      ],
+      [
+        "T02",
+        "Selesaikan dua episode dalam satu live",
+        "Dua commit terpisah, tiap hadiah tepat sekali."
+      ],
+      [
+        "T03",
+        "Jalankan ketiga ending naga",
+        "Rute sesuai guard, riwayat bertahan sesudah jalur bertemu."
+      ],
+      [
+        "T04",
+        "Ganti Luna dengan rig tanpa investigate",
+        "Casting ditolak sebelum aktivasi."
+      ],
+      [
+        "T05",
+        "Pemeran viewer offline",
+        "Tidak ada transaksi tanpa izin. Tunggu atau pakai pengganti sah."
+      ],
+      [
+        "T06",
+        "Ganti narator di tengah antrean",
+        "Tidak ada bocoran, ucapan ganda atau pertanyaan terlupakan."
+      ],
+      [
+        "T07",
+        "Crash sebelum dan sesudah commit",
+        "Satu episode aktif, konversi mata uang tepat sekali."
+      ],
+      [
+        "T08",
+        "Paket baru rusak",
+        "Dunia lama berjalan. Mode bebas tersedia sesudah ending."
+      ],
+      [
+        "T09",
+        "Ubah relasi di timeline alternatif",
+        "Tidak ada perubahan pada cabang asal."
+      ],
+      [
+        "T10",
+        "Dua seri menulis fakta sama",
+        "Konflik ditahan sampai pemilik fakta ditetapkan."
+      ],
+      [
+        "T11",
+        "Time skip diputar ulang",
+        "Usia tidak bertambah dua kali."
+      ],
+      [
+        "T12",
+        "Ganti genre dan ekspor karakter",
+        "Aset dan aksi kompatibel dipakai ulang tanpa data akun."
+      ]
+    ]
+  },
+  {
+    "id": "OPEN",
+    "kind": "open_questions",
+    "title": "Keputusan yang belum ditetapkan",
+    "refs": [
+      "ROADMAP",
+      "DEMO",
+      "TEST"
+    ],
+    "unresolved": [
+      "Perangkat target, renderer produksi 3D, anggaran frame dan populasi aktif hasil benchmark.",
+      "Model GPT kecil yang lolos evaluasi, penyedia suara, anggaran, latensi dan kebijakan cache.",
+      "Platform live pertama, izin adapter, retensi data, persetujuan viewer dan lisensi aset.",
+      "Cerita rilis, bentuk karakter, rumus migrasi season, persetujuan kanon dan kebijakan progres offline."
+    ],
+    "delivery_lines": [
+      "Ini spesifikasi desain dan rencana uji. Tidak ada klaim bahwa aplikasi atau",
+      "integrasi telah dijalankan."
+    ]
+  }
+]
