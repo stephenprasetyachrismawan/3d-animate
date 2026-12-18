@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna · Character Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#302945;font:16px system-ui;background:radial-gradient(ellipse at 48% 42%,#fff9ef,#eee8fa 64%,#d6cdf0);height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer{padding:2.5vh 4vw}
+header a{color:#54388b;font-weight:600;font-size:14px}header{border-bottom:1px solid #47336618}
+strong{font-size:20px;letter-spacing:-.8px}
+b{color:#7652bd}
+main{position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+aside{position:absolute;left:5vw;top:7%;pointer-events:none}
+small{font-weight:700;letter-spacing:2px;color:#705599}
+h1{font-size:clamp(32px,6vw,92px);letter-spacing:-.06em;margin:0;line-height:1.15}
+p{margin:6px 0;color:#675e7b}
+button,nav{background:#ffffffb8;border:1px solid #fff;border-radius:40px;padding:12px 20px;color:inherit;font:600 14px system-ui;cursor:pointer}
+nav{padding:5px;cursor:auto}
+nav button{background:none;border:0}
+button:hover{background:#e4dafa}
+button[aria-pressed=true]{background:#54388b;color:white}
+footer{justify-content:center;flex-wrap:wrap;padding-top:0}
+footer p{width:100%;text-align:center;font-size:13px}
+@media(max-width:650px){button{padding:10px 12px}aside{top:1%}aside p{display:none}small{font-size:10px}strong{font-size:17px}footer{padding-inline:0}}
+@media(max-width:520px){header{flex-wrap:wrap}header strong{width:100%}}
+
+#needs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 18px;width:min(94vw,620px);margin:8px auto 0;padding:10px 16px;background:#fffc;border-radius:18px;font-size:13px;font-weight:600}
+#needs label{display:grid;grid-template-columns:1fr auto;gap:4px}
+#needs progress{grid-column:1/-1;width:100%;height:10px;accent-color:#328579}
+#needs output{color:#68499e}
+#needs[hidden]{display:none}
+body:has(#needs:not([hidden])){grid-template-rows:auto auto 1fr auto}
+nav{flex-wrap:wrap;justify-content:center}
+button:disabled{opacity:.62;cursor:wait}
+@media(max-width:600px){#needs{grid-template-columns:1fr 1fr}nav{gap:2px}footer p{margin:0}footer{gap:4px}}
+@media(max-height:550px){#needs{display:none}header,footer{padding-block:2px}header strong{display:none}body:has(#needs:not([hidden])){grid-template-rows:auto 1fr auto}}
+</style>
+<header><strong><b>✦</b> Character Lab</strong><a href="http://127.0.0.1:5180/studio">Studio</a><a href="/simulator">Simulator</a><a href="?room">Masuk ruangan</a><button id="reset">Atur ulang kamera</button></header>
+<section id="needs" hidden aria-label="Kebutuhan Luna"></section>
+<main><canvas aria-label="Model Luna 3D"></canvas><aside><small>KARAKTER 01</small><h1>Luna</h1><p>Chibi · 1.0.0</p></aside></main>
+<footer><nav aria-label="Gerakan"><button aria-pressed="true">Santai</button><button aria-pressed="false">Menyapa</button><button aria-pressed="false">Jalan</button></nav><button id="pause">Jeda</button><p>Seret untuk memutar · Gulir atau cubit untuk zoom</p></footer>
+<script type="module">
+if (location.pathname === '/simulator') import('/apps/simulator/ui.js')
+else if (['/studio','/output'].includes(location.pathname)) import('/apps/studio/client.js')
+else import('/apps/character-lab/main.js')
+</script>
+</html>

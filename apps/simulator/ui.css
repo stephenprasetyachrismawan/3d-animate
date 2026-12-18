@@ -1,0 +1,31 @@
+body{display:block;height:auto;min-height:100vh;background:#f3f4fa}
+#lab{max-width:1500px;margin:auto;padding:0 3vw 30px}
+#lab header{padding:19px 0;gap:16px;flex-wrap:wrap}
+#lab header strong{margin-right:auto;font-size:23px;display:block}
+#lab .grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(390px,1fr);gap:22px;margin-top:20px}
+.view{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:20px;background:#26223d}
+.bar,.tabs,.numbers{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.bar{margin:10px 0}
+#lab section,.numbers,#notice{background:white;border:1px solid #e3e2ee;border-radius:18px;padding:18px;margin:12px 0}
+#lab h2{font-size:17px;margin:16px 0 10px;letter-spacing:-.4px}
+#lab h2:first-child{margin-top:0}
+#lab p,#lab ol,#lab label,#lab span,#notice{font-size:13px;line-height:1.6}
+#lab button,#lab input,#lab select{padding:10px 12px;border:1px solid #dedceb;border-radius:10px;font:600 13px system-ui;background:#f6f5fb;color:#45376a;min-width:0;max-width:100%}
+#lab label{display:block;margin:14px 0 8px;color:#62597a;font-weight:600}
+#lab label input,#lab label select{display:block;width:100%;margin-top:4px;background:white}
+#lab .tabs button{flex:1;white-space:nowrap}
+#lab button:hover{background:#e3dcff}
+#lab button[aria-pressed=true],#lab button.primary{background:#6040ae;color:white}
+#lab button:disabled{opacity:.6;cursor:wait}
+#lab #notice{background:#e0f4ec;color:#155e50;position:sticky;bottom:10px;padding:12px;overflow-wrap:anywhere}
+#lab #notice.error{background:#ffebdf;color:#932f18}
+#lab .numbers{justify-content:space-around;text-align:center;padding:12px}
+.numbers strong{display:block;color:#4b3382}
+#lab #profile,#lab #report article{padding:12px;background:#f6f5fb;border-radius:12px;margin:10px 0}
+#profile p,#lab article p{margin:4px 0}
+#lab #events{list-style:none;margin:0;padding:0;max-height:235px;overflow:auto}
+#events li{border-top:1px solid #eeeaf5;padding:6px 0;overflow-wrap:anywhere}
+#lab #fps{margin-left:auto}
+#lab #catalog{flex:1}
+#lab [hidden]{display:none}
+@media(max-width:930px){#lab .grid{display:flex;flex-direction:column;gap:0;margin-top:10px}#lab .visual{display:contents}.view{order:0}.visual>.bar{order:1}.numbers{order:2}.panel{order:3}.visual section{order:4}#lab header{gap:9px;padding:12px 0}#lab header strong{font-size:18px;width:auto}#lab button,#lab select{padding:9px 7px}#lab section{padding:12px}#lab .tabs{gap:3px}#lab .tabs button{font-size:12px}#lab .numbers{margin:0 0 12px}#elapsed{display:none}}

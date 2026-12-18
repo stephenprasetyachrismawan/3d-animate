@@ -1,0 +1,6 @@
+{
+  "id": "luna",
+  "version": "1.0.0",
+  "rig": "humanoid-chibi-v1",
+  "assets": ["model.json"]
+}
