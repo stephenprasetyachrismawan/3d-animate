@@ -94,7 +94,7 @@ export function stage(canvas) {
   const dummy = new T.Object3D()
   const groups = []
   for (const [count,detail] of [[10,12],[40,8],[150,5]]) {
-    const mesh = new T.InstancedMesh(new T.SphereGeometry(1,detail,Math.max(4,detail/2)),new T.MeshStandardMaterial(),count*8)
+    const mesh = new T.InstancedMesh(new T.SphereGeometry(1,detail,Math.max(4,detail/2)),canvas.hasAttribute('data-simulator')?new T.MeshLambertMaterial():new T.MeshStandardMaterial(),count*8)
     mesh.frustumCulled = false
     scene.add(mesh)
     groups.push(mesh)

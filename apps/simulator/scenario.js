@@ -7,14 +7,40 @@ const aliases = new Map(Object.entries({
   'bertani':'!farm','menambang':'!mine','lari':'!run','hujan':'!rain','malam':'!night',
   'luna kayaknya lapar, kasih dia apel':'!feed luna','beri luna apel':'!feed luna',
   'ikuti jejak':'!tracks','buat obor':'!torch','cari kunci':'!key','buka peti':'!open',
-  'ikut petualangan':'!adventure','cari makanan':'!farm','ayo bikin obor':'!torch',
+  'ikut petualangan':'!adventure','aku ikut juga':'!adventure','cari makanan':'!farm','bikin obor':'!torch','bikin jebakan':'!trap',
 }))
+const endings = {
+  friend:{ending:'dragon_befriended',dragon_status:'companion',dragon_relationship:95,village_reputation:80,forest_safety:true,evidence:'friendship_confirmed'},
+  relocate:{ending:'dragon_relocated',dragon_status:'mountain',dragon_relationship:60,village_reputation:85,forest_safety:true,evidence:'relocation_confirmed'},
+  escape:{ending:'dragon_escaped',dragon_status:'unknown',dragon_relationship:20,village_reputation:50,forest_safety:false,evidence:'escape_confirmed'},
+}
+const endingStatus = {dragon_befriended:'companion',dragon_relocated:'mountain',dragon_escaped:'unknown'}
+const outcomeKeys = ['id','episode','version','timeline','status','goals','ending','exports','contributors','evidence']
+const exportKeys = ['dragon_status','dragon_relationship','village_reputation','forest_safety']
+export function validateOutcome(result,seen=new Set()) {
+  const fail=reason=>({ok:false,reason})
+  if (!result || typeof result!=='object') return fail('Outcome tidak valid')
+  if (Object.keys(result).some(k=>!outcomeKeys.includes(k))) return fail('Field tidak terdaftar')
+  if (typeof result.id!=='string' || !result.id || seen.has(result.id)) return fail('ID duplikat atau kosong')
+  if (result.episode!=='aetheria.lost_kingdom.s01.e03' || result.version!=='1.0.0' || result.timeline!=='aetheria.main') return fail('Kontrak episode tidak cocok')
+  if (result.status!=='completed' || !result.goals?.discover_dragon || !result.goals?.resolve_food_mystery) return fail('Semua tujuan wajib selesai')
+  if (!Object.hasOwn(endingStatus,result.ending)) return fail('Ending tidak diizinkan')
+  const ex=result.exports
+  if (!ex || typeof ex!=='object' || Object.keys(ex).some(k=>!exportKeys.includes(k))) return fail('Field ekspor tidak terdaftar')
+  if (ex.dragon_status!==endingStatus[result.ending]) return fail('Status ekspor tidak cocok dengan ending')
+  if (!Number.isInteger(ex.dragon_relationship) || ex.dragon_relationship<0 || ex.dragon_relationship>100 ||
+      !Number.isInteger(ex.village_reputation) || ex.village_reputation<0 || ex.village_reputation>100 ||
+      typeof ex.forest_safety!=='boolean') return fail('Tipe atau rentang ekspor tidak sah')
+  if (!Array.isArray(result.contributors) || !Array.isArray(result.evidence) || !result.evidence.length) return fail('Bukti atau kontributor kosong')
+  seen.add(result.id)
+  return {ok:true}
+}
 export function scenario(seed) {
   let players,commit,reject
   const village = {wood:0,stone:0,food:10,houses:0,served:0,order:null,defense:0}
   const effects = {rain:false,night:false,light:true,fireworks:-10000,cat:false,luna:'idle',at:-10000}
   const offers = new Map(), transfers = new Map(), locks = new Map()
-  const quest = {episode:3,party:[],wood:2,rope:1,torch:false,tracks:false,key:null,opened:false,ending:null,route:null}
+  const quest = {episode:3,party:[],wood:2,rope:1,torch:false,tracks:false,key:null,opened:false,ending:null,route:null,evidence:[]}
   let decisions=0, nextDecision=5000
   const rainVotes=new Set()
   let poll = null
@@ -181,6 +207,13 @@ export function scenario(seed) {
       for (const a of racers) {a.action='run';a.at=now}
       return say('memulai lomba untuk '+racers.length+' anggota')
     }
+    if (cmd==='!feed luna' || cmd==='!give @luna apple' || cmd==='!gift luna flower') {
+      const stock=cmd.endsWith('flower')?'flowers':'apples'
+      if (p[stock]<1) return reject('Stok habis')
+      p[stock]--
+      effects.luna='wave'; effects.at=now
+      return say('memberi Luna '+(stock==='flowers'?'bunga':'apel'))
+    }
     const target=/^!(wave|give|help|follow|trade|invite|race|duet) @([a-z][a-z0-9_]{0,19})( apple)?$/.exec(cmd)
     if (target) {
       const [,kind,to,item]=target
@@ -228,13 +261,6 @@ export function scenario(seed) {
       ballots.set(key,Number(cmd.at(-1))-1)
       return say('memilih pada voting kotak')
     }
-    if (cmd==='!feed luna' || cmd==='!give @luna apple' || cmd==='!gift luna flower') {
-      const stock=cmd.endsWith('flower')?'flowers':'apples'
-      if (p[stock]<1) return reject('Stok habis')
-      p[stock]--
-      effects.luna='wave'; effects.at=now
-      return say('memberi Luna '+(stock==='flowers'?'bunga':'apel'))
-    }
     if (['!rain','!night','!light','!fireworks','!spawn cat','!vote rain'].includes(cmd)) {
       if (cmd==='!vote rain') {
         rainVotes.add(key)
@@ -250,10 +276,13 @@ export function scenario(seed) {
     }
     if (cmd==='!trap') {
       if (quest.trap) return reject('Jebakan sudah terpasang')
-      if (quest.wood<4) return reject('Kurang '+(4-quest.wood)+' kayu untuk jebakan')
-      quest.wood-=4
+      const missing=[quest.wood<5 && (5-quest.wood)+' kayu',quest.rope<1 && '1 tali'].filter(Boolean)
+      if (missing.length) return reject('Kurang '+missing.join(' dan ')+' untuk jebakan')
+      quest.wood-=5
+      quest.rope-=1
       quest.trap=true
       quest.tracks=true
+      quest.evidence.push('trap_set')
       return say('memasang jebakan dan menemukan jejak')
     }
     if (cmd==='!supply') {
@@ -270,6 +299,7 @@ export function scenario(seed) {
     if (cmd==='!torch' || cmd==='guys, kita craft torch dulu' || cmd==='jangan masuk gua dulu, bikin obor aja') {
       if (quest.torch || !quest.wood || !quest.rope) return reject('Obor sudah ada atau bahan kurang')
       quest.wood--;quest.rope--;quest.torch=true
+      quest.evidence.push('torch_ready')
       return say('membuat obor')
     }
     if (cmd==='!cross') {
@@ -284,33 +314,39 @@ export function scenario(seed) {
       return act('jump','berhasil menyeberang · '+quest.route)
     }
     if (cmd==='!explore' && quest.ending==='escape') {
+      if (!quest.party.includes(key)) return reject('Hanya peserta petualangan')
       quest.alternate=true
       return act('walk','menemukan jalur alternatif')
     }
     if (cmd==='!tracks' || cmd==='!explore' || cmd==='!explore cave') {
       if (!quest.torch || !quest.party.includes(key)) return reject('Butuh obor dan anggota petualangan')
       quest.tracks=true
+      if (!quest.evidence.includes('tracks_found')) quest.evidence.push('tracks_found')
       return act('walk','menemukan jejak menuju gua')
     }
     if (cmd==='!key') {
       if (!quest.tracks || quest.key) return reject('Belum ada jejak atau kunci sudah ditemukan')
       quest.key=key
+      quest.evidence.push('key_found')
       return say('menemukan kunci')
     }
     if (cmd==='!open') {
       if (quest.key!==key || quest.opened) return reject('Peti sudah dibuka atau kunci bukan milikmu')
       quest.opened=true
+      quest.evidence.push('dragon_seen','food_resolved')
       return say('membuka peti dan menemukan bukti tentang naga')
     }
     if (['!friend','!relocate','!escape'].includes(cmd)) {
       if (!quest.opened || quest.ending || !quest.party.includes(key)) return reject('Bukti atau izin tidak cukup')
       quest.ending=task
       quest.contributors=[...new Set([...quest.party,quest.key])]
+      quest.evidence.push(endings[task].evidence)
       quest.route={friend:'Terbang bersama naga',relocate:'Bangun jembatan',escape:'Cari jalur alternatif'}[task]
       quest.episode=4
       return say('menyelesaikan misteri · '+quest.route)
     }
     if (cmd==='aku juga mau ikut dia') return reject('Mau ikut Luna atau Budi?')
+    if (!quest.opened && /\bnaga\b/.test(cmd)) return say('· dugaan menarik, bukti apa yang mendukungnya?')
     if (/^(kenapa|mengapa|apakah) /.test(cmd) && cmd.includes('peti')) return say(quest.opened?'· peti sudah dibuka':'· peti masih terkunci')
     if (cmd.startsWith('jangan ')) return reject('Keberatan diterima tanpa menjalankan aksi')
     if (cmd==='!wave') return act('wave','menyapa')
@@ -320,7 +356,36 @@ export function scenario(seed) {
     join,leave,command,advance,
     profile(name) {return structuredClone(players.get(name.toLowerCase()))},
     status() {
-      return structuredClone({decisions,village,effects,quest,poll,ballots:ballots.size,offers:offers.size,transfers:[...transfers.values()]})
+      const facts=[]
+      if (quest.torch) facts.push('obor siap')
+      if (quest.trap) facts.push('jebakan terpasang')
+      if (quest.tracks) facts.push('jejak ditemukan')
+      if (quest.key) facts.push('kunci ditemukan oleh '+quest.key)
+      if (quest.opened) facts.push('peti terbuka')
+      if (quest.route) facts.push('rute · '+quest.route)
+      const recap={
+        spoilerFree:!quest.opened,
+        facts:facts.length?facts:['makanan gudang berkurang'],
+        question:quest.ending?(quest.crossed?'Rute selesai':'Bagaimana menyeberang?'):quest.opened?'Pilih rute penyelesaian':quest.key?'Buka peti dengan kunci':quest.tracks?'Cari kunci di sekitar gua':'Apa yang diperiksa dulu?',
+        contributors:[...new Set([...quest.party,...(quest.key?[quest.key]:[])])],
+      }
+      let outcome=null
+      if (quest.ending) {
+        const meta=endings[quest.ending]
+        outcome={
+          id:`s${seed}.e03.finish`,
+          episode:'aetheria.lost_kingdom.s01.e03',
+          version:'1.0.0',
+          timeline:'aetheria.main',
+          status:'completed',
+          goals:{discover_dragon:quest.opened,resolve_food_mystery:Boolean(quest.ending)},
+          ending:meta.ending,
+          exports:{dragon_status:meta.dragon_status,dragon_relationship:meta.dragon_relationship,village_reputation:meta.village_reputation,forest_safety:meta.forest_safety},
+          contributors:quest.contributors??recap.contributors,
+          evidence:quest.evidence.map(e=>`s${seed}.${e}`),
+        }
+      }
+      return structuredClone({decisions,village,effects,quest,poll,ballots:ballots.size,offers:offers.size,transfers:[...transfers.values()],recap,outcome})
     },
   }
 }

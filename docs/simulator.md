@@ -71,9 +71,11 @@ jurnal SQLite milik Studio.
     dari avatar penonton, termasuk pemindahan cangkir/air dan makanan tanpa
     duplikasi aksi.
   - **Desa dan cuaca**: memantau stok desa, rumah yang dibangun, dan efek cuaca.
-  - **Keputusan penonton & Petualangan Willow**: menjalankan polling, langkah
-    cerita, dan tombol `Uji tiga jalur cerita` dari titik simpan yang sama tanpa
-    menimpa sesi aktif.
+  - **Keputusan penonton & Petualangan Willow**: menjalankan polling, ringkasan
+    chat (jumlah pesan & akun unik per perintah, pesan bebas dikelompokkan sebagai
+    `saran`), langkah cerita (stok kayu & tali, rekap bebas spoiler sebelum peti
+    terbuka, serta validasi `outcome` episode), dan tombol `Uji tiga jalur cerita`
+    dari titik simpan yang sama tanpa menimpa sesi aktif.
 - **Tab Uji beban**: menjalankan 4 pengujian populasi (1, 10, 100, 1.000) dengan
   10.000 komentar deterministik per ukuran menggunakan seed dan kamera awal yang
   sama di Web Worker terpisah.

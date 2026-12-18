@@ -3,7 +3,7 @@ import './ui.css'
 import markup from './ui.html?raw'
 import {stage} from '../studio/stage.js'
 import {cameras,scenes,zones} from '../../packages/population/world.js'
-import {simulation,restore,branches} from './session.js'
+import {simulation,restore,branches,validateOutcome} from './session.js'
 
 document.title='Luna Simulator'
 document.body.innerHTML=markup
@@ -140,7 +140,9 @@ function refresh() {
   $('stock').textContent='Kayu '+v.wood+' · Batu '+v.stone+' · Makanan '+v.food+' · Rumah '+v.houses+' · Pertahanan '+v.defense+' · Pesanan selesai '+v.served+
     (v.order?' · Sisa '+Math.ceil((v.order.until-s.time)/1000)+' detik':'')
   $('vote').textContent='Pagi / Senja / Malam · '+s.tally.join(' / ')+(poll?.open?' · Kotak: '+s.ballots+' suara · '+Math.ceil((poll.end-s.time)/1000)+' dtk':poll?' · Kotak: '+poll.result:'')
-  $('quest').textContent='Kayu '+q.wood+' · '+(q.crossed?'Sudah menyeberang · ':'')+'Episode '+q.episode+' · Tim '+q.party.length+'/3 · '+(q.route??(q.opened?'Bukti ditemukan':q.key?'Kunci dipegang '+q.key:q.tracks?'Ikuti jejak dan cari kunci':q.torch?'Obor siap':'Siapkan obor'))
+  $('crowd').textContent=s.crowd?.length?'Ringkasan chat · '+s.crowd.map(c=>c.intent+' '+c.count+' ('+c.unique+' unik)').join(' · '):''
+  $('quest').textContent='Kayu '+q.wood+' · Tali '+q.rope+' · '+(q.crossed?'Sudah menyeberang · ':'')+'Episode '+q.episode+' · Tim '+q.party.length+'/3 · '+(q.route??(q.opened?'Bukti ditemukan':q.key?'Kunci dipegang '+q.key:q.tracks?'Ikuti jejak dan cari kunci':q.torch?'Obor siap':'Siapkan obor'))
+  $('recap').textContent=s.recap?'Rekap · '+s.recap.facts.join(', ')+' · '+s.recap.question+(s.outcome?' · '+(validateOutcome(s.outcome).ok?'Outcome sah':'Outcome tidak sah'):''):''
   const roster=s.visible.slice(0,50).map(p=>p.name)
   if (lastRoster!==roster.join()) {
     lastRoster=roster.join()

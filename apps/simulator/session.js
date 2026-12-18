@@ -1,6 +1,7 @@
 import {roomController} from './room-controller.js'
 import {population} from '../../packages/population/world.js'
-import {scenario} from './scenario.js'
+import {scenario,validateOutcome} from './scenario.js'
+export {validateOutcome}
 
 export const presets = [1,10,100,1000]
 const commands = ['!wave','!dance','!jump','!walk','!run','!go pasar','!go danau','!go taman','!inventory','!drink']
@@ -18,7 +19,7 @@ export function simulation(seed=42) {
   const room=roomController()
   const game=scenario(seed)
   const world=population(game)
-  const log=[], results=[]
+  const log=[], results=[], crowd=new Map()
   let randomCount=0
   let time=0, guest=0, id=0, cue='idle', cueAt=0
   function advance(t) {
@@ -47,6 +48,16 @@ export function simulation(seed=42) {
     } else if (type==='chat' && typeof value?.name==='string' && typeof value.message==='string' &&
         value.name.length<=20 && value.message.length<=100) {
       event=send(value.name,value.message)
+      if (event.ok) {
+        const raw=value.message.trim().toLowerCase().split(/\s+/)[0]
+        if (raw && !['!join','!leave','!inventory','gabung'].includes(raw)) {
+          const token=raw.startsWith('!')?raw:'saran'
+          const entry=crowd.get(token) ?? {count:0,actors:new Set()}
+          entry.count++
+          entry.actors.add(value.name.toLowerCase())
+          crowd.set(token,entry)
+        }
+      }
     } else if (type==='random') {
       if (randomCount>=4000) throw Error('Batas peristiwa acak tercapai')
       randomCount++
@@ -73,9 +84,11 @@ export function simulation(seed=42) {
   function snapshot() {
     const state=world.snapshot()
     const extra=game.status()
+    const top=[...crowd.entries()].map(([intent,v])=>({intent,count:v.count,unique:v.actors.size}))
+      .sort((a,b)=>b.unique-a.unique || b.count-a.count).slice(0,3)
     return {...state,...extra,room:room.snapshot(),scene:extra.effects.night?2:state.scene,
       cue:extra.effects.at>cueAt?extra.effects.luna:cue,
-      cueAt:Math.max(extra.effects.at,cueAt),time,results:results.slice(-20)}
+      cueAt:Math.max(extra.effects.at,cueAt),time,crowd:top,results:results.slice(-20)}
   }
   return {run,advance,snapshot,profile:game.profile,trace:()=>structuredClone(results),save:()=>({version:1,seed,time,log:structuredClone(log)}),
     get time(){return time},get length(){return log.length}}
