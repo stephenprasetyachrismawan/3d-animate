@@ -10,6 +10,7 @@ document.body.innerHTML = template
 if (clean) {
   document.body.className = 'clean'
   document.body.replaceChildren(document.querySelector('.screen'))
+  $('overlay').hidden = false
 }
 const canvas = document.querySelector('canvas')
 const render = stage(canvas)
@@ -71,10 +72,18 @@ function refresh() {
   }
   lastEvent = s.sequence
 }
+function refreshOverlay() {
+  const s = state
+  $('ov-progress').textContent = 'Episode '+s.episode+' · '+(s.node+1)+'/'+(s.storyLength??1)+' · '+s.active+' penonton'+(s.paused?' · Dijeda':'')
+  const voting = s.tally.some(n=>n>0)
+  $('ov-vote').hidden = !voting
+  if (voting) $('ov-vote').textContent = 'Voting · '+s.tally.map((n,i)=>(i+1)+' '+scenes[i]+' '+n).join(' · ')
+}
 stream.onmessage = e => {
   state = JSON.parse(e.data)
   received = performance.now()
-  if (!clean) refresh()
+  if (clean) refreshOverlay()
+  else refresh()
 }
 stream.onerror = () => { if (!clean) $('net').textContent = 'Menyambung ulang…' }
 if (!clean) {

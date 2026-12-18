@@ -70,6 +70,10 @@ test('journal restores state once and public feed excludes identities',()=>{
     assert.equal(db.state().active,101)
     assert.equal(JSON.stringify(db.state(true)).includes('Andi'),false)
     assert.equal(db.state(true).history,undefined)
+    assert.equal(db.state(true).story,undefined)
+    assert.equal(db.state(true).rejected,undefined)
+    assert.equal(db.state(true).total,undefined)
+    assert.equal(db.state(true).storyLength,3)
   } finally {
     db.close()
     rmSync(dir,{recursive:true})

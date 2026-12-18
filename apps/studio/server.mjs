@@ -53,8 +53,11 @@ export function studio(file) {
     const s = world.snapshot()
     if (clean) {
       s.visible = s.visible.map(({index,action,at,zone})=>({index,action,at,zone}))
+      s.storyLength = s.story.length
       delete s.history
       delete s.story
+      delete s.rejected
+      delete s.total
     }
     return {...s,time:clock(),paused,cue,cueAt}
   }

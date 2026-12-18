@@ -31,6 +31,9 @@ body{display:block;height:auto;min-height:100vh;background:#f5f4fa}
 #replay video{width:100%}
 body.clean{margin:0;background:black;height:100vh;display:grid;grid-template-rows:1fr;place-items:center}
 .clean .screen{width:min(100vw,177.7778vh);border-radius:0}
+#overlay{position:absolute;inset:16px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;user-select:none}
+#overlay[hidden],#overlay [hidden]{display:none}
+#overlay span{background:#1d1630b8;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px/1.3 system-ui;letter-spacing:.01em;backdrop-filter:blur(6px)}
 @media(max-width:900px){.layout{grid-template-columns:1fr;gap:0;padding:10px}.layout section{padding:12px}#studio header{gap:10px}.layout #fps{margin:0}}
 
 #populate{margin-bottom:8px}
