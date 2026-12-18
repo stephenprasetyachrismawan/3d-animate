@@ -50,6 +50,53 @@ kembali. Identitas, inventaris, pilihan kamera dan progres episode dipulihkan.
 Jurnal lokal belum memiliki kebijakan penghapusan otomatis. Profil simulator
 terpisah dari penyimpanan browser di ruangan Luna.
 
+## Simulator terisolasi (`/simulator`)
+
+Buka [Simulator](http://127.0.0.1:5180/simulator) (atau `/simulator` pada server
+Vite `npm run dev`) untuk menguji skenario, replay, dan beban tanpa mengubah
+jurnal SQLite milik Studio.
+
+### Panel dan kontrol
+
+- **Panggung & bilah kontrol**: pilih kamera, suasana langit, `Jeda`, `+1 detik`
+  untuk memajukan waktu simulasi secara diskret, dan tombol `Ringan` untuk mode
+  grafis hemat render. Metrik FPS dan waktu render ditampilkan terpisah dari
+  waktu pemrosesan perintah.
+- **Tab Pemain**: tambahkan populasi preset (1, 10, 100, 1.000), gabung/keluar
+  pemain manual, picu peristiwa acak, kirim komentar atau perintah (termasuk
+  profesi, inventaris, serah terima apel, tim, undangan, dan voting), serta
+  periksa profil aktif.
+- **Tab Dunia**:
+  - **Kamar Luna (`Lihat kamar`)**: menguji perintah kamar Luna secara terpisah
+    dari avatar penonton, termasuk pemindahan cangkir/air dan makanan tanpa
+    duplikasi aksi.
+  - **Desa dan cuaca**: memantau stok desa, rumah yang dibangun, dan efek cuaca.
+  - **Keputusan penonton & Petualangan Willow**: menjalankan polling, langkah
+    cerita, dan tombol `Uji tiga jalur cerita` dari titik simpan yang sama tanpa
+    menimpa sesi aktif.
+- **Tab Uji beban**: menjalankan 4 pengujian populasi (1, 10, 100, 1.000) dengan
+  10.000 komentar deterministik per ukuran menggunakan seed dan kamera awal yang
+  sama di Web Worker terpisah.
+- **Tab Sesi**:
+  - **Rekam dan putar ulang**: putar ulang sesi dengan kecepatan `1×`, `4×`,
+    atau `16×`, geser slider posisi perintah, lalu pakai `Salin posisi ke sesi
+    baru` untuk membuat cabang uji tanpa mengubah sesi asal.
+  - **Ekspor & impor**: simpan/muat sesi lokal dengan seed tertentu, ekspor JSON
+    atau hasil trace, dan impor salinan JSON. Entri rekaman yang rusak, tidak
+    berurutan, atau duplikat ditolak sehingga transfer tidak diterapkan ulang.
+
+### Batas cakupan simulator
+
+- Tidak terhubung ke YouTube Live atau layanan chat eksternal; seluruh input
+  bersifat lokal dan deterministik.
+- Pengurai bahasa alami hanya mengenali pola perintah dan isyarat kamar yang
+  terdaftar; tidak ada model AI generatif.
+- Maksimal 200 avatar aktif dirender bersamaan di panggung 3D dengan tiga tingkat
+  detail (10, 40, 150); populasi hingga 1.000 tetap dihitung pada simulasi dan
+  statistik zona.
+- Pengukuran p95 pada Uji beban mencatat waktu pemrosesan perintah per kelompok
+  di memori (worker), terpisah dari FPS dan waktu render GPU browser.
+
 ## Verifikasi
 
 - `npm test` menjalankan tes gerak, perilaku, transaksi, kapasitas, pemulihan,
