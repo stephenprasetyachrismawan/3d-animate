@@ -1,0 +1,38 @@
+body{display:block;height:auto;min-height:100vh;background:#f5f4fa}
+#studio{max-width:1520px;margin:auto}
+#studio header{padding:18px 3%;gap:16px;flex-wrap:wrap}
+#studio strong{margin-right:auto;font-size:24px;display:block}
+#studio strong span,#studio h2 span{color:#7446bf}
+#studio #net{font-size:13px;color:#246857}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,29%);gap:20px;padding:20px 3%}
+.layout section{background:white;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 3px 14px #29104c08}
+.screen{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#25213b}
+.screen canvas{width:100%;height:100%}
+.layout h2{font-size:16px;margin:0 0 14px}
+.layout h2 span{float:right;font-weight:500;font-size:13px}
+.layout button,.layout input,.layout select{background:#f2eff9;color:#473366;border:1px solid #ddd5ed;font:600 13px system-ui;padding:10px;border-radius:10px;max-width:100%;min-width:0}
+.layout button:hover{background:#e0d5fc}
+.layout button.primary,.layout button[aria-pressed=true]{background:#5b3898;color:white}
+.layout #record[aria-pressed=true]{background:#b42f50}
+.layout form,.strip,#nodes{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.preview>.strip{margin:12px 0 15px}
+.layout #fps{margin-left:auto}
+.layout p,.layout li,.layout summary,.strip,#votes{font-size:13px;line-height:1.6}
+.layout p{margin:12px 0}
+.layout summary{color:#643fa4;cursor:pointer}
+#nodes{width:100%;margin-bottom:9px}
+#nodes .current{border:2px solid #8455d0}
+#chat input:first-child{width:25%}
+#message{flex:1}
+#votes{display:flex;justify-content:space-between;margin-bottom:12px}
+#events{margin:0;padding:0;list-style:none;max-height:245px;overflow:auto}
+#events li{border-top:1px solid #eee9fa;padding:6px 0;overflow-wrap:anywhere}
+#notice{color:#7347a6}
+#replay video{width:100%}
+body.clean{margin:0;background:black;height:100vh;display:grid;grid-template-rows:1fr;place-items:center}
+.clean .screen{width:min(100vw,177.7778vh);border-radius:0}
+@media(max-width:900px){.layout{grid-template-columns:1fr;gap:0;padding:10px}.layout section{padding:12px}#studio header{gap:10px}.layout #fps{margin:0}}
+
+#populate{margin-bottom:8px}
+#load{letter-spacing:.02em}
+#studio .layout select{cursor:pointer}

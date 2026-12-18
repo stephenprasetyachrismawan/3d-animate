@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "node --test tests/world.test.mts tests/luna.test.mjs tests/studio.test.mjs tests/simulator.test.mjs",
+    "build": "vite build",
+    "studio": "npm run build && node apps/studio/server.mjs",
+    "soak": "node tests/soak.mjs"
+  },
+  "private": true,
+  "devDependencies": {
+    "vite": "^8.4.4"
+  },
+  "type": "module"
+}

@@ -1,0 +1,26 @@
+<div id="studio">
+<header><strong>✦ Luna <span>Studio</span></strong><span id="net">Menghubungkan…</span><a href="/simulator">Simulator</a><a href="/">Lab</a><a href="/output" target="_blank">Output OBS ↗</a></header>
+<div class="layout">
+<div class="preview">
+<div class="screen"><canvas aria-label="Panggung 3D Luna"></canvas></div>
+<div class="strip"><b id="stats"></b><span id="fps"></span></div>
+<div class="strip">
+<select id="camera" aria-label="Kamera"></select>
+<select id="scene" aria-label="Suasana"></select>
+<button id="pause">Jeda</button><button id="record">Rekam</button><button id="voice" aria-pressed="false">Suara</button>
+</div>
+<section><h2>Alur Luna <span id="episode"></span></h2>
+<form id="edit"><div id="nodes"></div><button type="button" id="add">+ Aksi</button><button type="button" id="remove">Hapus akhir</button><button>Simpan</button><button id="next" type="button" class="primary">Mainkan berikutnya</button><button type="button" id="director">Ikuti penonton</button></form></section>
+<section><h2>Uji ketahanan CPU</h2><p id="fast"></p><p id="real"></p><small id="load"></small></section>
+<section id="replay" hidden><h2>Putar ulang</h2><video controls playsinline></video><a download="luna.webm" id="download">Unduh rekaman</a></section>
+</div>
+<div class="tools">
+<section><h2>Simulator penonton</h2><div class="strip" id="populate"></div>
+<button id="hide">Istirahatkan tamu</button> <button id="show">Panggil kembali</button><p id="zones"></p>
+<form id="chat"><input id="sender" aria-label="Nama simulasi" required maxlength="20" value="Andi"><input id="message" aria-label="Komentar" required maxlength="100" value="!join"><button class="primary">Kirim</button></form>
+<p id="notice" role="status"></p>
+<details><summary>Contoh komentar</summary><p>!join · halo · lompat · menari · jalan · tidur · bangun · !go pasar · !inventory · tolong menari dong · beri apel ke Sinta · !give @Sinta apple · !vote 2 · !leave</p></details>
+</section>
+<section><h2>Voting suasana</h2><div id="votes"></div><button id="resolve">Terapkan hasil</button></section>
+<section><h2>Peristiwa terbaru</h2><ol id="events"></ol></section>
+</div></div></div>

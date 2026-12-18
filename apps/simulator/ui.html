@@ -1,0 +1,53 @@
+<div id="lab">
+<header><strong>✦ Luna <b>Simulator</b></strong><span id="elapsed"></span><a href="/">Karakter</a><a href="http://127.0.0.1:5180/studio">Studio</a></header>
+<div class="grid">
+<div class="visual">
+<div class="view"><canvas data-simulator aria-label="Pratinjau dunia simulasi"></canvas></div>
+<div class="bar"><select id="camera" aria-label="Kamera"></select><select id="sky" aria-label="Suasana"></select><button id="pause">Jeda</button><button id="step">+1 detik</button><button id="lite" aria-pressed="false">Ringan</button><span id="fps"></span></div>
+<div class="numbers" id="stats"></div>
+<section><h2>Jejak peristiwa</h2><ol id="events"></ol></section>
+</div>
+<div class="panel">
+<div class="tabs"><button data-page="players">Pemain</button><button data-page="world">Dunia</button><button data-page="labtest">Uji beban</button><button data-page="session">Sesi</button></div>
+<section id="players">
+<h2>Simulator penonton</h2>
+<div id="populate" class="bar"></div>
+<form id="input">
+<label>Nama pemain<input id="who" required maxlength="20" value="Andi" autocomplete="off" list="names"></label><datalist id="names"></datalist>
+<div class="bar"><button type="button" id="join" class="primary">Gabung</button><button type="button" id="leave">Keluar</button><button type="button" id="random">Peristiwa acak</button></div>
+<label>Komentar atau perintah<input id="text" required maxlength="100" value="halo" autocomplete="off"></label>
+<div class="bar"><button class="primary">Kirim</button><select id="catalog" aria-label="Contoh perintah"><option value="">Contoh perintah</option></select></div>
+</form>
+<div id="profile"></div>
+</section>
+<section id="world" hidden>
+<h2>Kamar Luna</h2>
+<button id="roomView" aria-pressed="false">Lihat kamar</button><p id="roomStatus"></p><div id="roomActions" class="bar"></div>
+<h2>Desa dan cuaca</h2><p id="stock"></p><p id="actor"></p><div class="bar" id="village"></div>
+<h2>Keputusan penonton</h2><p id="vote"></p><div class="bar" id="poll"></div>
+<h2>Petualangan Willow</h2><p id="quest"></p><div class="bar" id="story"></div>
+<p>Cabang uji berikut berjalan terpisah dari sesi aktif.</p>
+<button id="demo">Uji tiga jalur cerita</button><div id="branches"></div>
+</section>
+<section id="labtest" hidden>
+<h2>Perbandingan populasi</h2>
+<p>10.000 komentar per ukuran populasi. Setiap uji memakai seed dan kamera awal yang sama. Sesi pemain tetap terpisah.</p>
+<button class="primary" id="benchmark">Jalankan 4 pengujian</button>
+<div id="report"></div>
+<button id="back" hidden>Kembali ke sesi</button>
+</section>
+<section id="session" hidden>
+<h2>Rekam dan putar ulang</h2>
+<p id="summary"></p>
+<div class="bar"><button id="play">Putar ulang</button><select id="speed" aria-label="Kecepatan replay"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select><button id="live" hidden>Kembali ke sesi</button><button id="export">Ekspor JSON</button><button id="trace">Ekspor hasil</button></div>
+<label>Posisi perintah<input type="range" id="cursor" min="0" value="0" max="0"></label>
+<p id="position"></p><ol id="results"></ol>
+<button id="fork">Salin posisi ke sesi baru</button>
+<h2>Sesi lokal</h2><label>Seed baru<input id="seed" type="number" value="42" min="0" max="4294967295" step="1"></label>
+<button id="fresh">Buat sesi baru</button>
+<label>Buka sesi tersimpan<select id="saved"></select></label>
+<label>Impor salinan JSON<input id="import" type="file" accept=".json"></label>
+</section>
+<div id="notice" role="status">Gabung sebagai Andi atau tambahkan tamu simulasi.</div>
+</div>
+</div></div>
